@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Importar {{ config.titulo }}</h1>
+<section class="panel">
+    <p>Usa Exportar Excel como plantilla para revisar las columnas del catálogo antes de importar.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="archivo" accept=".xlsx" required>
+        <button type="submit">Importar</button>
+        <a class="button" href="{% url 'catalogo_lista' catalogo %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

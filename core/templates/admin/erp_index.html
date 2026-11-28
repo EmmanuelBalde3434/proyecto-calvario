@@ -1,0 +1,535 @@
+{% extends "admin/index.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  body.dashboard #content {
+    box-sizing: border-box;
+    max-width: none;
+    padding: 22px 28px 40px;
+    width: 100%;
+  }
+  .erp-admin-home,
+  .erp-admin-home * {
+    box-sizing: border-box;
+  }
+  .erp-admin-home {
+    width: 100%;
+  }
+  .erp-admin-hero {
+    background:
+      linear-gradient(135deg, rgba(33, 53, 139, .96), rgba(10, 18, 35, .98)),
+      #101827;
+    border-radius: 18px;
+    color: #fff;
+    display: grid;
+    gap: 22px;
+    grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.15fr);
+    margin-bottom: 22px;
+    min-height: 340px;
+    padding: 26px;
+    width: 100%;
+  }
+  .erp-admin-title h1 {
+    color: #fff;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.1;
+    margin: 0 0 10px;
+  }
+  .erp-admin-title p {
+    color: #dce6ff;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 18px;
+    max-width: 720px;
+  }
+  .erp-metrics {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    max-width: 760px;
+  }
+  .erp-metric {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .erp-metric strong {
+    color: #f8c400;
+    display: block;
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+  .erp-metric span {
+    color: #e5edff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .erp-quick-area {
+    margin-top: 18px;
+  }
+  .erp-quick-area h2 {
+    color: #fff;
+    font-size: 18px;
+    margin: 0 0 10px;
+  }
+  .erp-quick-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-height: 220px;
+    overflow: auto;
+    padding-right: 4px;
+  }
+  .erp-quick-button {
+    background: #ffffff;
+    border: 2px solid #f8c400;
+    border-radius: 12px;
+    box-shadow: 0 8px 18px rgba(0,0,0,.16);
+    color: #0f2b5f !important;
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: 800;
+    min-height: 42px;
+    padding: 10px 12px;
+    text-decoration: none;
+  }
+  .erp-quick-button:nth-child(4n+1) {
+    background: #f8c400;
+    color: #111827 !important;
+  }
+  .erp-quick-button:nth-child(4n+2) {
+    background: #0f2b5f;
+    border-color: #0f2b5f;
+    color: #fff !important;
+  }
+  .erp-quick-button:nth-child(4n+3) {
+    background: #dc001b;
+    border-color: #dc001b;
+    color: #fff !important;
+  }
+  .erp-chat-panel {
+    background: rgba(8, 13, 27, .82);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 18px;
+    box-shadow: 0 18px 42px rgba(0,0,0,.24);
+    min-height: 560px;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+  }
+  .erp-chat-header {
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    padding: 16px 18px 12px;
+  }
+  .erp-chat-header h2 {
+    color: #fff;
+    font-size: 22px;
+    margin: 0 0 6px;
+  }
+  .erp-chat-header p {
+    color: #cbd5ff;
+    margin: 0;
+  }
+  .erp-chat-examples {
+    color: #b8c6ee;
+    font-size: 12px;
+    line-height: 1.45;
+    margin-top: 8px;
+  }
+  .erp-chat-messages {
+    height: 400px;
+    overflow: auto;
+    padding: 16px 18px 112px;
+  }
+  .erp-chat-answer {
+    background: #f8fafc;
+    border-radius: 18px 18px 18px 4px;
+    color: #111827;
+    margin: 0 0 12px;
+    max-width: 92%;
+    padding: 13px;
+    white-space: pre-wrap;
+  }
+  .erp-chat-mood {
+    display: inline-block;
+    font-size: 22px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .erp-chat-question {
+    background: #1d4ed8;
+    border-radius: 18px 18px 4px 18px;
+    color: #fff;
+    margin: 0 0 8px auto;
+    max-width: 82%;
+    padding: 11px 13px;
+  }
+  .erp-chat-composer {
+    background: linear-gradient(180deg, rgba(15,23,42,0), #0f172a 24%);
+    bottom: 0;
+    left: 0;
+    padding: 18px;
+    position: absolute;
+    right: 0;
+  }
+  .erp-chat-composer form {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #d8e0ea;
+    border-radius: 999px;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: 150px 1fr 46px;
+    padding: 8px;
+  }
+  .erp-chat-composer select {
+    background: #f3f6fb;
+    border: 0;
+    border-radius: 999px;
+    color: #111827;
+    min-width: 0;
+    padding: 10px;
+  }
+  .erp-chat-composer textarea {
+    border: 0;
+    color: #111827;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    height: 24px;
+    outline: 0;
+    resize: none;
+  }
+  .erp-chat-composer button {
+    background: #111827;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 800;
+    height: 42px;
+    width: 42px;
+  }
+  .erp-admin-sirena-stack {
+    position: fixed;
+    right: 22px;
+    top: 62px;
+    width: min(390px, calc(100vw - 44px));
+    z-index: 10000;
+  }
+  .erp-admin-sirena {
+    animation: adminSirenaPulse 1.2s ease-in-out infinite;
+    background: #fff;
+    border: 3px solid #dc001b;
+    border-radius: 14px;
+    box-shadow: 0 18px 44px rgba(127, 29, 29, .28);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .erp-admin-sirena-head {
+    background: #dc001b;
+    color: #fff;
+    font-weight: bold;
+    padding: 10px 12px;
+  }
+  .erp-admin-sirena-body {
+    color: #111827;
+    padding: 12px;
+  }
+  @keyframes adminSirenaPulse {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  .erp-sections {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+    width: 100%;
+  }
+  .erp-card {
+    background: #fff;
+    border: 1px solid #d8e0ea;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .08);
+    overflow: hidden;
+  }
+  .erp-card h2 {
+    background: #10243d;
+    color: #fff;
+    font-size: 18px;
+    margin: 0;
+    padding: 14px 16px;
+  }
+  .erp-app-grid {
+    align-items: start;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    padding: 16px;
+  }
+  .erp-app {
+    border: 1px solid #dde5ef;
+    border-radius: 14px;
+    align-self: start;
+    background: #fff;
+    box-shadow: 0 16px 34px rgba(15, 35, 68, .10);
+    overflow: hidden;
+  }
+  .erp-app-title {
+    background: linear-gradient(135deg, #10243d, #0f2b5f);
+    border-bottom: 4px solid #f8c400;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 10px 12px;
+    text-transform: uppercase;
+  }
+  .erp-model-row {
+    align-items: center;
+    border-top: 1px solid #eef2f7;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    min-height: 46px;
+    padding: 10px 12px;
+  }
+  .erp-model-row:nth-child(odd) {
+    background: #f8fbff;
+  }
+  .erp-model-row a {
+    font-weight: 700;
+  }
+  .erp-model-row .addlink,
+  .erp-model-row .changelink,
+  .erp-model-row .viewlink {
+    border-radius: 8px;
+    font-size: 12px;
+    padding: 6px 8px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .erp-model-row .addlink {
+    background: #e8f8ee;
+    color: #147a36 !important;
+  }
+  .erp-model-row .changelink,
+  .erp-model-row .viewlink {
+    background: #edf3ff;
+    color: #1d4ed8 !important;
+  }
+  .erp-native-backup {
+    margin-top: 18px;
+  }
+  .erp-native-backup #content-main {
+    display: none;
+  }
+  .erp-native-backup #content-related {
+    float: none;
+    margin: 0;
+    width: 100%;
+  }
+  .erp-native-backup #recent-actions-module {
+    background: #17191f;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .18);
+    color: #e5edff;
+    margin: 0;
+    overflow: hidden;
+    width: 100%;
+  }
+  .erp-native-backup #recent-actions-module h2,
+  .erp-native-backup #recent-actions-module h3 {
+    background: #202a44;
+    color: #fff;
+  }
+  .erp-native-backup #recent-actions-module .actionlist {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    padding: 14px;
+  }
+  .erp-native-backup #recent-actions-module .actionlist li {
+    background: rgba(255,255,255,.08);
+    border-radius: 12px;
+    margin: 0;
+    padding: 12px;
+  }
+  .erp-native-backup #recent-actions-module a {
+    color: #f8c400 !important;
+    font-weight: 800;
+  }
+  @media (max-width: 1100px) {
+    .erp-admin-hero,
+    .erp-sections {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="erp-admin-home">
+  {% if notificaciones_erp %}
+    <div class="erp-admin-sirena-stack" data-auto-hide-ms="180000">
+      {% for notificacion in notificaciones_erp %}
+        <div class="erp-admin-sirena">
+          <div class="erp-admin-sirena-head">🚨 {{ notificacion.titulo }}</div>
+          <div class="erp-admin-sirena-body">{{ notificacion.mensaje }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="erp-admin-hero">
+    <div class="erp-admin-title">
+      <h1>Torre de Control ERP Transporte</h1>
+      <p>
+        Panel visual del Admin. Aqui ves todos tus modulos reales, acciones recientes y una IA
+        lista para ayudarte sin abrir otra ventana.
+      </p>
+      <div class="erp-metrics">
+        <div class="erp-metric"><strong>{{ app_list|length }}</strong><span>Secciones del Admin</span></div>
+        <div class="erp-metric"><strong>ERP</strong><span>Operacion conectada</span></div>
+        <div class="erp-metric"><strong>IA</strong><span>Consulta rapida</span></div>
+      </div>
+      <div class="erp-quick-area">
+        <h2>Accesos rapidos</h2>
+        <div class="erp-quick-buttons">
+          {% for app in app_list %}
+            {% for model in app.models %}
+              {% if model.admin_url %}
+                <a class="erp-quick-button" href="{{ model.admin_url }}">{{ model.name }}</a>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="erp-chat-panel">
+      <div class="erp-chat-header">
+        <h2>Asistente IA Admin</h2>
+        <p>Pregunta sobre usuarios, permisos, costos, operadores, programacion o uso del ERP.</p>
+        <div class="erp-chat-examples">
+          Ejemplos: crear usuario usuario=ventas_1 nombre=Juan Perez correo=juan@empresa.com grupo=Ventas |
+          asignar grupo usuario=ventas_1 grupo=Ventas |
+          dar permiso usuario=ventas_1 permiso=core.view_venta |
+          crea un modulo para control de llantas |
+          aprende caso grupo=Seguridad Vial mensaje=Accidente en ruta respuesta=Pedir ubicacion y fotos accion=Registrar incidente
+        </div>
+      </div>
+      <div id="erp-chat-messages" class="erp-chat-messages">
+        <div class="erp-chat-answer"><span class="erp-chat-mood">🙂</span>Estoy listo. Preguntame que quieres configurar, revisar o mejorar del ERP.</div>
+      </div>
+      <div class="erp-chat-composer">
+        <form id="erp-chat-form" method="post" action="{% url 'admin:asistente_ia_admin' %}">
+          {% csrf_token %}
+          <select name="tipo_consulta" aria-label="Tema">
+            <option value="Uso del sistema">Uso del sistema</option>
+            <option value="Configuracion">Configuracion</option>
+            <option value="Usuarios y permisos">Usuarios y permisos</option>
+            <option value="Programacion">Programacion</option>
+            <option value="Operadores">Operadores</option>
+            <option value="Costo beneficio">Costo beneficio</option>
+            <option value="Otro">Otro</option>
+          </select>
+          <textarea name="pregunta" rows="1" placeholder="Preguntar lo que quieras"></textarea>
+          <button type="submit" aria-label="Enviar">›</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="erp-sections">
+    <div class="erp-card">
+      <h2>Modulos del Admin</h2>
+      <div class="erp-app-grid">
+        {% for app in app_list %}
+          <div class="erp-app">
+            <div class="erp-app-title">{{ app.name }}</div>
+            {% for model in app.models %}
+              <div class="erp-model-row">
+                {% if model.admin_url %}
+                  <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                {% else %}
+                  <span>{{ model.name }}</span>
+                {% endif %}
+                {% if model.add_url %}
+                  <a class="addlink" href="{{ model.add_url }}">Agregar</a>
+                {% endif %}
+                {% if model.admin_url %}
+                  <a class="{% if model.view_only %}viewlink{% else %}changelink{% endif %}" href="{{ model.admin_url }}">
+                    {% if model.view_only %}Ver{% else %}Abrir{% endif %}
+                  </a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <div class="erp-native-backup">
+        {{ block.super }}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    const form = document.getElementById('erp-chat-form');
+    const messages = document.getElementById('erp-chat-messages');
+    if (!form || !messages) return;
+    function setAnswer(element, mood, text) {
+      element.textContent = '';
+      const face = document.createElement('span');
+      face.className = 'erp-chat-mood';
+      face.textContent = mood;
+      element.appendChild(face);
+      element.appendChild(document.createTextNode(text));
+    }
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const textarea = form.querySelector('textarea[name="pregunta"]');
+      const pregunta = textarea.value.trim();
+      if (!pregunta) return;
+      const data = new FormData(form);
+      const question = document.createElement('div');
+      question.className = 'erp-chat-question';
+      question.textContent = pregunta;
+      messages.appendChild(question);
+      textarea.value = '';
+      const waiting = document.createElement('div');
+      waiting.className = 'erp-chat-answer';
+      setAnswer(waiting, '🤔', 'Revisando el ERP...');
+      messages.appendChild(waiting);
+      messages.scrollTop = messages.scrollHeight;
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: data,
+          headers: {'X-Requested-With': 'XMLHttpRequest'}
+        });
+        const payload = await response.json();
+        setAnswer(waiting, '✅', payload.respuesta || 'No pude generar respuesta.');
+      } catch (error) {
+        setAnswer(waiting, '😢', 'No pude conectar con el asistente. Revisa que Django siga encendido.');
+      }
+      messages.scrollTop = messages.scrollHeight;
+    });
+  })();
+  (function () {
+    const stack = document.querySelector('.erp-admin-sirena-stack');
+    if (!stack) return;
+    window.setTimeout(function () {
+      stack.style.display = 'none';
+    }, parseInt(stack.getAttribute('data-auto-hide-ms') || '180000', 10));
+  })();
+</script>
+{% endblock %}

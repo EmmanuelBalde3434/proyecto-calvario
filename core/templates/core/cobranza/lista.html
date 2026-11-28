@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Listado de Facturas Por Concepto</h1>
+<p>
+    <a class="button" href="{% url 'cobranza_pago_nuevo' %}">Agregar pago/abono</a>
+    <a class="button" href="{% url 'cobranza_notas_credito' %}">Notas de credito</a>
+    <a class="button" href="{% url 'cobranza_contra_recibos' %}">Contra recibos</a>
+    <a class="button" href="{% url 'cobranza_estados_cuenta' %}">Estados de cuenta</a>
+</p>
+
+<section class="panel">
+    <form method="get">
+        <label>Desde <input type="date" name="desde" value="{{ filtros.desde }}"></label>
+        <label>Hasta <input type="date" name="hasta" value="{{ filtros.hasta }}"></label>
+        <label>Documento <input type="text" name="documento" value="{{ filtros.documento }}"></label>
+        <label>Moneda
+            <select name="moneda">
+                <option value="">AMBAS</option>
+                <option value="MXN" {% if filtros.moneda == "MXN" %}selected{% endif %}>MXN</option>
+                <option value="USD" {% if filtros.moneda == "USD" %}selected{% endif %}>USD</option>
+            </select>
+        </label>
+        <label>Facturas
+            <select name="estado">
+                <option value="">TODAS</option>
+                {% for valor, texto in estados_factura %}
+                    <option value="{{ valor }}" {% if filtros.estado == valor %}selected{% endif %}>{{ texto }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Cliente <input type="text" name="cliente" value="{{ filtros.cliente }}"></label>
+        <button type="submit">Aplicar</button>
+    </form>
+</section>
+
+<section class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Documento</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Moneda</th>
+                <th>Total</th>
+                <th>Abonos</th>
+                <th>Notas credito</th>
+                <th>Saldo</th>
+                <th>Estatus</th>
+                <th>UUID</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %}
+                <tr>
+                    <td>{{ fila.factura.serie }}{{ fila.factura.folio_interno|default:fila.factura.pk }}</td>
+                    <td>{{ fila.factura.fecha_creacion|date:"d/m/Y" }}</td>
+                    <td>{{ fila.factura.razon_social|default:fila.factura.cliente_fiscal }}</td>
+                    <td>{{ fila.factura.moneda }}</td>
+                    <td>{{ fila.factura.total }}</td>
+                    <td>{{ fila.pagos }}</td>
+                    <td>{{ fila.notas }}</td>
+                    <td>{{ fila.saldo }}</td>
+                    <td>{{ fila.factura.estado }}</td>
+                    <td>{{ fila.factura.uuid }}</td>
+                    <td>
+                        <a href="{% url 'cobranza_pago_factura' fila.factura.pk %}">Pago</a><br>
+                        <a href="{% url 'cobranza_nota_credito_factura' fila.factura.pk %}">Nota credito</a><br>
+                        <a href="{% url 'facturacion_detalle' fila.factura.pk %}">Ver factura</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="11">Ningun dato disponible en esta tabla.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

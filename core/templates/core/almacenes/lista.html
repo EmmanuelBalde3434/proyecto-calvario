@@ -1,0 +1,107 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ area.nombre }}</h1>
+
+<p>
+    <a class="button" href="{% url 'almacenes_inicio' %}">Almacenes</a>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Remolque</th>
+            <th>Estatus</th>
+            <th>Color</th>
+            <th>Disponible</th>
+            <th>Hora estimada</th>
+            <th>Supervisor asigno</th>
+            <th>Usuario actualizo</th>
+            <th>Fecha asignacion</th>
+            <th>Ultima actualizacion</th>
+            <th>Observaciones</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for movimiento in movimientos %}
+            <tr>
+                <td>{{ movimiento.remolque }}</td>
+                <td><strong class="status-{{ movimiento.color_estado }}">{{ movimiento.estatus }}</strong></td>
+                <td><strong class="status-{{ movimiento.color_estado }}">{{ movimiento.color_texto }}</strong></td>
+                <td>{% if movimiento.remolque.disponible %}Si{% else %}No{% endif %}</td>
+                <td>{{ movimiento.hora_estimada_liberacion|default:'-' }}</td>
+                <td>{{ movimiento.supervisor_asigno|default:'-' }}</td>
+                <td>{{ movimiento.usuario|default:'-' }}</td>
+                <td>{{ movimiento.fecha_asignacion }}</td>
+                <td>{{ movimiento.fecha_hora }}</td>
+                <td>{{ movimiento.observaciones }}</td>
+                <td>
+                    {% if puede_editar %}
+                        <a href="{% url 'almacen_area_actualizar' area_slug movimiento.pk %}">Actualizar estatus</a>
+                    {% else %}
+                        Solo consulta
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="11">No hay remolques asignados a esta area.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if area_slug == 'almacen-huevo' %}
+<section class="panel" style="margin-top:18px;">
+    <h2>Devoluciones y tablones faltantes</h2>
+    <p>Informacion visual de viajes que regresaron con producto de devolucion o faltante de tablones. Esto no aparece en Incidentes.</p>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Remolque 1</th>
+                    <th>Remolque 2</th>
+                    <th>Dolly</th>
+                    <th>Producto de devolucion</th>
+                    <th>Tablones faltantes</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for carga in incidencias_huevo %}
+                    <tr>
+                        <td>{{ carga.fecha_hora }}</td>
+                        <td>{{ carga.unidad }}</td>
+                        <td>{{ carga.operador }}</td>
+                        <td>{{ carga.destino }}</td>
+                        <td>{{ carga.programacion_unidad.programacion_remolque.remolque_1|default:carga.programacion_unidad.programacion_remolque.remolque }}</td>
+                        <td>{{ carga.programacion_unidad.programacion_remolque.remolque_2 }}</td>
+                        <td>{{ carga.programacion_unidad.dolly }}</td>
+                        <td>
+                            {% if carga.trae_producto_devolucion %}
+                                {{ carga.descripcion_producto_devolucion|default:"Trae producto de devolucion" }}
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if carga.tablones_faltantes %}
+                                {{ carga.cantidad_tablones_faltantes|default:"Sin cantidad" }}
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+                        <td>{{ carga.observaciones }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="10">No hay devoluciones ni tablones faltantes registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

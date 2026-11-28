@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Detalle programación unidades y operadores</h1>
+{% include 'core/programacion_unidades/resumen.html' %}
+<section class="panel">
+    <h2>Seguimiento Vigilancia</h2>
+    <p><strong>Estado:</strong> <span class="status-badge {{ vigilancia_visual.estado_badge_class }}">{{ vigilancia_visual.estado_texto }}</span></p>
+    <p><strong>Salida confirmada:</strong> <span class="status-badge {{ vigilancia_visual.salida_badge_class }}">{{ vigilancia_visual.salida_texto }}</span></p>
+    {% if vigilancia_visual.fecha_salida %}<p><strong>Fecha salida:</strong> {{ vigilancia_visual.fecha_salida }}</p>{% endif %}
+    <p><strong>Regreso confirmado:</strong> <span class="status-badge {{ vigilancia_visual.regreso_badge_class }}">{{ vigilancia_visual.regreso_texto }}</span></p>
+    {% if vigilancia_visual.fecha_regreso %}<p><strong>Fecha regreso:</strong> {{ vigilancia_visual.fecha_regreso }}</p>{% endif %}
+</section>
+<section class="panel">
+    <h2>Aviso al operador</h2>
+    {% if aviso %}
+        <p><strong>Operador:</strong> {{ aviso.operador }}</p>
+        <p><strong>Teléfono:</strong> {{ aviso.telefono_destino|default:'Sin teléfono' }}</p>
+        <p><strong>Código de verificación:</strong> {{ aviso.codigo_verificacion }}</p>
+        <p><strong>Código verificado:</strong> {% if aviso.codigo_verificado %}Sí{% else %}No{% endif %}</p>
+        <p><strong>Estado del aviso:</strong> {{ aviso_visual.aviso_texto }}</p>
+        <p><strong>Estado respuesta:</strong> {{ aviso_visual.respuesta_texto }}</p>
+        {% if aviso_visual.respuesta_texto == 'Rechazado' %}
+            <p style="color:#b91c1c;"><strong>Notificacion:</strong> El operador no acepto el viaje o el aviso vencio. Puedes editar esta programacion y asignar otro operador.</p>
+        {% endif %}
+        <p><strong>Método envío:</strong> {{ aviso.metodo_envio }}</p>
+        <p><strong>WhatsApp enviado:</strong> {% if aviso.whatsapp_enviado %}Sí{% else %}No{% endif %}</p>
+        <p><strong>Error WhatsApp:</strong> {{ aviso.error_whatsapp }}</p>
+        <p><strong>SMS enviado:</strong> {% if aviso.sms_enviado %}Sí{% else %}No{% endif %}</p>
+        <p><strong>Error SMS:</strong> {{ aviso.error_sms }}</p>
+        <p><strong>Autorizado para salida:</strong> {{ aviso_visual.autorizado_salida }}</p>
+        {% if aviso.autorizado_excepcion %}
+            <p><strong>Autorización excepción:</strong> {{ aviso.motivo_autorizacion }} - {{ aviso.autorizado_por }} - {{ aviso.fecha_autorizacion }}</p>
+        {% endif %}
+        <p><strong>Fecha generación:</strong> {{ aviso.fecha_generacion_codigo }}</p>
+        <p><strong>Fecha envío:</strong> {{ aviso.fecha_envio|default:'' }}</p>
+        <p><strong>Fecha respuesta:</strong> {{ aviso.fecha_respuesta|default:'' }}</p>
+        {% if aviso.motivo_rechazo %}<p><strong>Motivo rechazo:</strong> {{ aviso.motivo_rechazo }}</p>{% endif %}
+        {% if aviso.error_envio %}<p><strong>Error / aviso:</strong> {{ aviso.error_envio }}</p>{% endif %}
+        <p><strong>Mensaje generado:</strong></p>
+        <textarea id="mensaje-aviso" rows="12" readonly>{{ aviso.mensaje_generado }}</textarea>
+        <p><strong>Mensaje SMS:</strong></p>
+        <textarea rows="7" readonly>{{ aviso.mensaje_sms }}</textarea>
+        <p>
+            <button type="button" class="button" onclick="navigator.clipboard.writeText(document.getElementById('mensaje-aviso').value)">Copiar mensaje</button>
+            {% if aviso_visual.whatsapp_url %}
+                <a class="button" href="{{ aviso_visual.whatsapp_url }}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+            {% endif %}
+            {% if puede_editar %}
+                <a class="button" href="{% url 'operador_aviso_whatsapp' programacion.pk %}">Regenerar / ver mensaje</a>
+            {% endif %}
+        </p>
+    {% else %}
+        <p><strong>Estado:</strong> No generado</p>
+        {% if puede_editar and programacion.operador %}
+            <p><a class="button" href="{% url 'operador_aviso_whatsapp' programacion.pk %}">Generar aviso al operador</a></p>
+        {% endif %}
+    {% endif %}
+</section>
+<section class="panel">
+    <h2>Bitacora documentos / Estacion Diesel</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Movimiento</th>
+                    <th>Area</th>
+                    <th>Litros</th>
+                    <th>KM anterior</th>
+                    <th>KM actual</th>
+                    <th>KM recorridos</th>
+                    <th>Documentos</th>
+                    <th>Respuesta operador</th>
+                    <th>Tablones</th>
+                    <th>Producto devolucion</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for carga in cargas_diesel %}
+                    <tr>
+                        <td>{{ carga.fecha_hora }}</td>
+                        <td>{{ carga.tipo_movimiento }}</td>
+                        <td>{% if carga.area == 'Otra' %}{{ carga.otra_area }}{% else %}{{ carga.area }}{% endif %}</td>
+                        <td>{{ carga.litros_cargados|default:"" }}</td>
+                        <td>{{ carga.km_anterior|default:"Sin KM" }}</td>
+                        <td>{{ carga.km_actual }}</td>
+                        <td>{{ carga.km_recorridos|default:"" }}</td>
+                        <td>
+                            {% if carga.documentos_unidad %}Unidad / Torton<br>{% endif %}
+                            {% if carga.documentos_remolque_1 %}Remolque 1: {{ carga.documentos_remolque_1 }}<br>{% endif %}
+                            {% if carga.documentos_remolque_2 %}Remolque 2: {{ carga.documentos_remolque_2 }}<br>{% endif %}
+                            {% if carga.documentos_dolly %}Dolly: {{ carga.documentos_dolly }}<br>{% endif %}
+                            {% if not carga.documentos_entregados and not carga.documentos_unidad and not carga.documentos_remolque_1 and not carga.documentos_remolque_2 and not carga.documentos_dolly %}
+                                Sin documentos registrados
+                            {% endif %}
+                        </td>
+                        <td>{{ carga.estado_documentos_operador }}</td>
+                        <td>
+                            {% if carga.tablones_faltantes %}
+                                Faltan {{ carga.cantidad_tablones_faltantes|default:"" }}
+                            {% else %}
+                                Sin faltante
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if carga.trae_producto_devolucion %}
+                                {{ carga.descripcion_producto_devolucion|default:"Trae producto de devolucion" }}
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+                        <td>{{ carga.observaciones|default:"" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="12">Todavia no hay registros de Estacion Diesel para este viaje.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% if puede_editar %}<a class="button" href="{% url 'programacion_unidades_editar' programacion.pk %}">Editar</a>{% endif %}
+{% if puede_editar and programacion.operador %}<a class="button" href="{% url 'operador_aviso_whatsapp' programacion.pk %}">Avisar al operador</a>{% endif %}
+<a class="button" href="{% url 'programacion_unidades_lista' %}">Volver</a>
+{% endblock %}

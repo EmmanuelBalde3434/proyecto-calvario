@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Carta Porte</h1>
+<p>
+    <a class="button" href="{% url 'carta_porte_nueva' %}">Nueva Carta Porte</a>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<section class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Folio</th>
+                <th>Viaje</th>
+                <th>Cliente</th>
+                <th>Destino</th>
+                <th>Estado</th>
+                <th>UUID</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for carta in cartas %}
+                <tr>
+                    <td>{{ carta.folio|default:"Sin folio" }}</td>
+                    <td>{{ carta.programacion_unidad }}</td>
+                    <td>{{ carta.cliente_fiscal|default:"Pendiente" }}</td>
+                    <td>{{ carta.destino|default:"Pendiente" }}</td>
+                    <td><span class="status-{{ carta.semaforo }}">{{ carta.estado }}</span></td>
+                    <td>{{ carta.uuid|default:"" }}</td>
+                    <td><a href="{% url 'carta_porte_detalle' carta.pk %}">Ver</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Sin Cartas Porte registradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

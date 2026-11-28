@@ -1,0 +1,1169 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background: #f7faff;
+    }
+    body > header {
+        display: none;
+    }
+    main {
+        margin: 0;
+        max-width: none;
+        padding: 0;
+    }
+    .app-dashboard {
+        --navy: #08245c;
+        --blue: #1557d8;
+        --blue-soft: #eaf2ff;
+        --green: #12a75c;
+        --red: #ef233c;
+        --orange: #ff8a00;
+        --purple: #7c3bd6;
+        --yellow: #ffc857;
+        --ink: #0a1633;
+        --muted: #667798;
+        --line: #dfe7f3;
+        --panel: #ffffff;
+        color: var(--ink);
+        display: grid;
+        font-family: Arial, sans-serif;
+        grid-template-columns: 278px minmax(0, 1fr);
+        min-height: 100vh;
+    }
+    .dash-sidebar {
+        background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-height: 100vh;
+        overflow-y: auto;
+        padding: 22px 16px;
+        position: sticky;
+        top: 0;
+    }
+    .dash-brand {
+        align-items: center;
+        color: var(--navy);
+        display: flex;
+        gap: 12px;
+        min-height: 58px;
+    }
+    .dash-brand img {
+        background: #fff;
+        border-radius: 12px;
+        max-height: 64px;
+        max-width: 210px;
+        object-fit: contain;
+        width: auto;
+    }
+    .dash-brand-mark {
+        align-items: center;
+        background: var(--blue-soft);
+        border-radius: 14px;
+        color: var(--blue);
+        display: flex;
+        font-size: 22px;
+        font-weight: 900;
+        height: 52px;
+        justify-content: center;
+        width: 52px;
+    }
+    .dash-brand strong {
+        display: block;
+        font-size: 18px;
+        line-height: 1.1;
+    }
+    .dash-brand span {
+        color: var(--muted);
+        display: block;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+    .dash-nav {
+        display: grid;
+        gap: 6px;
+    }
+    .dash-nav-section {
+        color: #7a8aa8;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        margin: 14px 10px 4px;
+        text-transform: uppercase;
+    }
+    .dash-nav a {
+        align-items: center;
+        border-radius: 9px;
+        color: #24395f;
+        display: grid;
+        font-weight: 800;
+        gap: 10px;
+        grid-template-columns: 30px 1fr 14px;
+        min-height: 42px;
+        padding: 8px 10px;
+        text-decoration: none;
+    }
+    .dash-nav a:hover,
+    .dash-nav a.active {
+        background: #fff6df;
+        box-shadow: inset 0 0 0 1px #ffdf91;
+        color: var(--navy);
+    }
+    .dash-nav-icon {
+        align-items: center;
+        background: #edf4ff;
+        border-radius: 8px;
+        color: var(--blue);
+        display: flex;
+        font-size: 12px;
+        font-weight: 900;
+        height: 30px;
+        justify-content: center;
+        width: 30px;
+    }
+    .module-search {
+        background: #f3f7ff;
+        border: 1px solid #dbe6f7;
+        border-radius: 12px;
+        padding: 10px;
+    }
+    .module-search label {
+        color: #6b7b99;
+        display: block;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+    }
+    .module-search input {
+        background: #fff;
+        border: 1px solid #d5e1f3;
+        border-radius: 9px;
+        box-sizing: border-box;
+        color: var(--ink);
+        font-weight: 800;
+        min-height: 38px;
+        padding: 8px 10px;
+        width: 100%;
+    }
+    .module-search input:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 4px rgba(21, 87, 216, .12);
+        outline: none;
+    }
+    .dash-nav a.is-hidden {
+        display: none;
+    }
+    .dash-promo {
+        background:
+            linear-gradient(180deg, rgba(255,255,255,.30), #ffffff),
+            radial-gradient(circle at 80% 18%, rgba(255, 200, 87, .42), transparent 32%),
+            #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin-top: auto;
+        overflow: hidden;
+        padding: 16px;
+    }
+    .dash-promo-visual {
+        background: linear-gradient(135deg, #fff3d2, #eaf2ff);
+        border-radius: 10px;
+        height: 88px;
+        margin-bottom: 12px;
+        position: relative;
+    }
+    .dash-promo-visual::before,
+    .dash-promo-visual::after {
+        background: #fff;
+        border: 2px solid #ffd27a;
+        border-radius: 999px;
+        content: "";
+        height: 34px;
+        position: absolute;
+        top: 26px;
+        width: 46px;
+    }
+    .dash-promo-visual::before {
+        left: 72px;
+        transform: rotate(-18deg);
+    }
+    .dash-promo-visual::after {
+        left: 116px;
+        transform: rotate(12deg);
+    }
+    .dash-promo strong {
+        display: block;
+        margin-bottom: 6px;
+    }
+    .dash-promo p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+        margin: 0;
+    }
+    .dash-main {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: minmax(0, 1fr) 390px;
+        padding: 26px 28px;
+    }
+    .dash-content {
+        min-width: 0;
+    }
+    .dash-topbar {
+        align-items: center;
+        background:
+            linear-gradient(135deg, rgba(8, 36, 92, .96), rgba(21, 87, 216, .88)),
+            radial-gradient(circle at 82% 18%, rgba(255, 200, 87, .34), transparent 28%);
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(8, 36, 92, .20);
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1fr);
+        margin-bottom: 22px;
+        overflow: hidden;
+        padding: 24px;
+        position: relative;
+    }
+    .dash-topbar::after {
+        background: linear-gradient(90deg, var(--yellow), var(--orange), var(--red));
+        bottom: 0;
+        content: "";
+        height: 6px;
+        left: 0;
+        position: absolute;
+        right: 0;
+    }
+    .dash-title h1 {
+        color: #ffffff;
+        font-size: clamp(36px, 4vw, 58px);
+        letter-spacing: 0;
+        line-height: .98;
+        margin: 0 0 8px;
+        max-width: 760px;
+    }
+    .dash-title p {
+        color: #dbeafe;
+        font-size: 18px;
+        line-height: 1.35;
+        margin: 0;
+        max-width: 620px;
+    }
+    .dash-controls {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-start;
+    }
+    .control-pill,
+    .refresh-button {
+        align-items: center;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(8, 36, 92, .08);
+        color: #24395f;
+        display: flex;
+        font-weight: 800;
+        gap: 8px;
+        min-height: 46px;
+        padding: 0 14px;
+        text-decoration: none;
+    }
+    .refresh-button {
+        background: var(--navy);
+        color: #fff;
+    }
+    .refresh-button:hover {
+        background: #061845;
+    }
+    .ops-pulse {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: -8px 0 14px;
+    }
+    .pulse-card {
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, .92), #fff),
+            radial-gradient(circle at 100% 0%, rgba(21, 87, 216, .12), transparent 30%);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 14px 34px rgba(8, 36, 92, .08);
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 44px 1fr;
+        padding: 14px;
+    }
+    .pulse-icon {
+        align-items: center;
+        background: #eaf2ff;
+        border-radius: 12px;
+        color: var(--blue);
+        display: flex;
+        font-weight: 900;
+        height: 44px;
+        justify-content: center;
+        width: 44px;
+    }
+    .pulse-card strong {
+        color: var(--ink);
+        display: block;
+        font-size: 15px;
+        margin-bottom: 3px;
+    }
+    .pulse-card span {
+        color: var(--muted);
+        display: block;
+        font-size: 13px;
+        line-height: 1.35;
+    }
+    .pulse-card.danger .pulse-icon {
+        background: #ffe9ed;
+        color: var(--red);
+    }
+    .pulse-card.warning .pulse-icon {
+        background: #fff4e4;
+        color: var(--orange);
+    }
+    .top-cards {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 14px;
+    }
+    .metric-card,
+    .resource-card,
+    .side-card,
+    .promo-strip {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(8, 36, 92, .07);
+    }
+    .metric-card {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 58px minmax(0, 1fr);
+        min-height: 118px;
+        padding: 18px;
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    a.metric-card:hover,
+    a.resource-card:hover,
+    .side-card:hover {
+        border-color: #bfd4f7;
+        box-shadow: 0 22px 50px rgba(21, 87, 216, .13);
+        transform: translateY(-2px);
+    }
+    .metric-icon,
+    .resource-icon {
+        align-items: center;
+        border-radius: 999px;
+        display: flex;
+        font-weight: 900;
+        justify-content: center;
+    }
+    .metric-icon {
+        height: 58px;
+        width: 58px;
+    }
+    .resource-icon {
+        height: 54px;
+        width: 54px;
+    }
+    .status-success .metric-icon,
+    .status-success .resource-icon {
+        background: #e7f8ee;
+        color: var(--green);
+    }
+    .status-danger .metric-icon,
+    .status-danger .resource-icon {
+        background: #ffe9ed;
+        color: var(--red);
+    }
+    .status-warning .metric-icon,
+    .status-warning .resource-icon {
+        background: #fff4e4;
+        color: var(--orange);
+    }
+    .metric-label,
+    .resource-label {
+        color: #253958;
+        font-size: 13px;
+        font-weight: 900;
+        line-height: 1.25;
+        margin-bottom: 8px;
+    }
+    .metric-value {
+        align-items: baseline;
+        display: flex;
+        gap: 8px;
+    }
+    .metric-value strong,
+    .resource-value strong {
+        font-size: 32px;
+        line-height: 1;
+    }
+    .status-success strong {
+        color: var(--green);
+    }
+    .status-danger strong {
+        color: var(--red);
+    }
+    .status-warning strong {
+        color: var(--orange);
+    }
+    .metric-value span,
+    .resource-value span {
+        color: #7a8aa8;
+        font-size: 12px;
+        font-weight: 800;
+    }
+    .progress-row {
+        align-items: center;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1fr 42px;
+        margin-top: 12px;
+    }
+    .progress-track {
+        background: #edf1f7;
+        border-radius: 999px;
+        height: 5px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        border-radius: 999px;
+        display: block;
+        height: 100%;
+    }
+    .status-success .progress-fill {
+        background: var(--green);
+    }
+    .status-danger .progress-fill {
+        background: var(--red);
+    }
+    .status-warning .progress-fill {
+        background: var(--orange);
+    }
+    .progress-row small {
+        color: #506383;
+        font-weight: 800;
+        text-align: right;
+    }
+    .resources-panel {
+        padding: 18px;
+    }
+    .panel-head {
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+    .panel-head h2,
+    .side-card h2 {
+        font-size: 20px;
+        margin: 0;
+    }
+    .panel-head a,
+    .side-link {
+        color: var(--blue);
+        font-weight: 900;
+        text-decoration: none;
+    }
+    .resource-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .resource-card {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 58px minmax(0, 1fr);
+        min-height: 86px;
+        padding: 14px;
+        text-decoration: none;
+    }
+    .resource-value {
+        align-items: baseline;
+        display: flex;
+        gap: 8px;
+    }
+    .promo-strip {
+        align-items: center;
+        background:
+            linear-gradient(90deg, #fff9ec, #ffffff 55%, #f3f7ff),
+            radial-gradient(circle at 85% 50%, rgba(255, 200, 87, .35), transparent 25%);
+        border-color: #f3d493;
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 58px minmax(0, 1fr) 280px;
+        margin-top: 14px;
+        overflow: hidden;
+        padding: 16px 22px;
+    }
+    .promo-badge {
+        align-items: center;
+        background: #fff0c4;
+        border-radius: 999px;
+        color: var(--orange);
+        display: flex;
+        font-weight: 900;
+        height: 58px;
+        justify-content: center;
+        width: 58px;
+    }
+    .promo-strip h3 {
+        margin: 0 0 4px;
+    }
+    .promo-strip p {
+        color: var(--muted);
+        margin: 0;
+    }
+    .promo-image {
+        background:
+            linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.82)),
+            linear-gradient(135deg, #ffe6ad, #dfe9f7);
+        border-radius: 10px;
+        height: 70px;
+        position: relative;
+    }
+    .promo-image::before {
+        background: #ffffff;
+        border: 1px solid #f0bf62;
+        border-radius: 999px;
+        box-shadow: 20px 4px 0 #fff, 42px -2px 0 #fff, 64px 5px 0 #fff;
+        content: "";
+        height: 26px;
+        left: 26px;
+        position: absolute;
+        top: 22px;
+        width: 38px;
+    }
+    .dash-side {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+    }
+    .side-card {
+        padding: 18px;
+    }
+    .summary-layout {
+        align-items: center;
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 150px 1fr;
+        margin-top: 20px;
+    }
+    .donut {
+        align-items: center;
+        background: conic-gradient(var(--green) 0 35%, #5a80e8 35% 58%, var(--purple) 58% 68%, var(--red) 68% 84%, var(--orange) 84% 100%);
+        border-radius: 50%;
+        display: flex;
+        height: 150px;
+        justify-content: center;
+        width: 150px;
+    }
+    .donut-inner {
+        align-items: center;
+        background: #fff;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        height: 94px;
+        justify-content: center;
+        width: 94px;
+    }
+    .donut-inner strong {
+        font-size: 30px;
+        line-height: 1;
+    }
+    .donut-inner span {
+        color: #435577;
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
+    }
+    .summary-list,
+    .alert-list,
+    .activity-list {
+        display: grid;
+        gap: 10px;
+    }
+    .summary-item {
+        align-items: center;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 10px 1fr auto;
+        color: #405171;
+        font-size: 13px;
+        font-weight: 800;
+    }
+    .dot {
+        border-radius: 999px;
+        height: 10px;
+        width: 10px;
+    }
+    .dot.success { background: var(--green); }
+    .dot.danger { background: var(--red); }
+    .dot.warning { background: var(--orange); }
+    .dot.purple { background: var(--purple); }
+    .side-total {
+        align-items: center;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        margin-top: 18px;
+        padding-top: 16px;
+    }
+    .side-total strong {
+        font-size: 28px;
+    }
+    .alert-item,
+    .activity-item {
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 40px 1fr auto;
+        padding: 10px;
+        text-decoration: none;
+    }
+    .alert-icon,
+    .activity-icon {
+        align-items: center;
+        border-radius: 10px;
+        display: flex;
+        font-weight: 900;
+        height: 40px;
+        justify-content: center;
+        width: 40px;
+    }
+    .alert-item.status-danger .alert-icon {
+        background: #ffe9ed;
+        color: var(--red);
+    }
+    .alert-item.status-warning .alert-icon {
+        background: #fff4e4;
+        color: var(--orange);
+    }
+    .alert-text strong,
+    .activity-text strong {
+        color: #253958;
+        display: block;
+        font-size: 13px;
+    }
+    .alert-text span,
+    .activity-text span {
+        color: var(--muted);
+        display: block;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+    .activity-icon {
+        background: #eaf2ff;
+        color: var(--blue);
+    }
+    .activity-time {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    @media (max-width: 1280px) {
+        .app-dashboard {
+            grid-template-columns: 1fr;
+        }
+        .dash-sidebar {
+            position: static;
+        }
+        .dash-nav {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        .dash-promo {
+            display: none;
+        }
+        .dash-main {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 900px) {
+        .top-cards,
+        .resource-grid,
+        .ops-pulse {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .dash-topbar,
+        .promo-strip,
+        .summary-layout {
+            grid-template-columns: 1fr;
+        }
+        .dash-controls {
+            justify-content: flex-start;
+        }
+    }
+    @media (max-width: 620px) {
+        .dash-main,
+        .dash-sidebar {
+            padding: 16px;
+        }
+        .top-cards,
+        .resource-grid,
+        .ops-pulse {
+            grid-template-columns: 1fr;
+        }
+        .metric-card,
+        .resource-card {
+            grid-template-columns: 54px 1fr;
+        }
+    }
+    .startup-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        background: rgba(22, 22, 22, 0.68);
+        backdrop-filter: blur(1px);
+    }
+    .startup-modal {
+        width: min(92vw, 900px);
+        background: #fff;
+        border: 1px solid #777;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+        color: #1d1d1d;
+    }
+    .startup-modal.small {
+        width: min(92vw, 280px);
+    }
+    .startup-modal.small h2 {
+        margin: 0;
+        padding: 7px 8px;
+        font-size: 18px;
+        font-weight: 500;
+        color: #666;
+        background: #f4f4f4;
+    }
+    .startup-modal form {
+        margin: 0;
+    }
+    .startup-grid {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 7px 8px;
+        margin: 0 6px;
+        padding: 8px 4px;
+        border: 1px solid #c7c7c7;
+    }
+    .startup-grid label {
+        align-self: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #344054;
+    }
+    .startup-grid input,
+    .startup-grid select,
+    .startup-modal textarea {
+        width: 100%;
+        min-height: 24px;
+        border: 1px solid #b9c0c9;
+        background: #fff;
+        color: #101828;
+        font-size: 13px;
+    }
+    .startup-modal textarea {
+        width: calc(100% - 12px);
+        margin: 6px;
+    }
+    .startup-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 8px 10px 10px;
+    }
+    .startup-actions.center {
+        justify-content: center;
+    }
+    .startup-actions button,
+    .startup-actions a {
+        min-width: 80px;
+        padding: 8px 16px;
+        border: 0;
+        background: #f59f1a;
+        color: #fff;
+        font-weight: 800;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .startup-actions a {
+        background: #6b7280;
+    }
+    .startup-modal.notice {
+        padding: 16px;
+        border-top: 28px solid #f6a821;
+    }
+    .notice-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0 18px;
+        border-bottom: 1px solid #d7dce3;
+    }
+    .notice-head span {
+        color: #f28c00;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+    .notice-head h2 {
+        margin: 4px 0 0;
+        font-size: clamp(28px, 4vw, 52px);
+        color: #f28c00;
+        letter-spacing: 0;
+    }
+    .notice-head strong {
+        color: #60646c;
+        font-size: 28px;
+        white-space: nowrap;
+    }
+    .notice-body {
+        min-height: 220px;
+        padding: 22px 36px;
+        background:
+            linear-gradient(90deg, rgba(255,255,255,.94), rgba(255,255,255,.72)),
+            radial-gradient(circle at top right, rgba(246,168,33,.18), transparent 32%),
+            #f8fafc;
+        border: 1px solid #d7dce3;
+        margin-top: 14px;
+        font-size: 20px;
+        line-height: 1.35;
+    }
+    .notice-date {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 12px 18px;
+        background: #2f2f2f;
+        color: #fff;
+        font-weight: 800;
+    }
+    .notice-link {
+        display: inline-block;
+        margin-top: 10px;
+        color: #f28c00;
+        font-weight: 800;
+    }
+    .startup-check {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 14px;
+        font-size: 16px;
+    }
+</style>
+
+<div class="app-dashboard">
+    <aside class="dash-sidebar">
+        <div class="dash-brand">
+            {% if empresa_logo_activo %}
+                <img src="{{ empresa_logo_activo.logo.url }}" alt="{{ empresa_logo_activo.nombre_empresa }}">
+            {% else %}
+                <div class="dash-brand-mark">ERP</div>
+                <div>
+                    <strong>ERP Transporte</strong>
+                    <span>Operación y logística</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="module-search">
+            <label for="moduleSearch">Buscar módulo</label>
+            <input id="moduleSearch" type="search" placeholder="ECM, rendimiento, diesel...">
+        </div>
+
+        <nav class="dash-nav">
+            <div class="dash-nav-section">Todos tus modulos</div>
+            <a class="active" href="{% url 'dashboard' %}"><span class="dash-nav-icon">IN</span><span>Dashboard</span><span>&rsaquo;</span></a>
+            {% for module in operacion_modules %}
+                <a href="{{ module.url }}">
+                    <span class="dash-nav-icon">{{ module.name|slice:":2"|upper }}</span>
+                    <span>{{ module.name }}</span>
+                    <span>&rsaquo;</span>
+                </a>
+            {% endfor %}
+            {% for module in catalogo_modules %}
+                <a href="{{ module.url }}">
+                    <span class="dash-nav-icon">{{ module.name|slice:":2"|upper }}</span>
+                    <span>{{ module.name }}</span>
+                    <span>&rsaquo;</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <div class="dash-promo">
+            <div class="dash-promo-visual"></div>
+            <strong>Producción y logística</strong>
+            <p>Recursos disponibles y actualizados para mantener la operación clara durante el día.</p>
+        </div>
+    </aside>
+
+    <section class="dash-main">
+        <div class="dash-content">
+            <div class="dash-topbar">
+                <div class="dash-title">
+                    <h1>Dashboard de Disponibilidad</h1>
+                    <p>Resumen en tiempo real de recursos operativos</p>
+                </div>
+                <div class="dash-controls">
+                    <span class="control-pill">Fecha {{ dashboard_today|date:"d \\d\\e F \\d\\e Y" }}</span>
+                    <span class="control-pill">Tehuacán, Puebla</span>
+                    <a class="control-pill" href="{% url 'dashboard' %}">Actualizar</a>
+                    <a class="refresh-button" href="{% url 'disponibilidad_exportar' %}">Exportar datos</a>
+                </div>
+            </div>
+
+            <section class="ops-pulse">
+                <div class="pulse-card">
+                    <div class="pulse-icon">ON</div>
+                    <div>
+                        <strong>Centro de mando activo</strong>
+                        <span>{{ dashboard_summary.total }} recursos monitoreados en esta pantalla.</span>
+                    </div>
+                </div>
+                <div class="pulse-card danger">
+                    <div class="pulse-icon">!</div>
+                    <div>
+                        <strong>{{ dashboard_alertas|length }} alertas visibles</strong>
+                        <span>Prioriza rojos y pendientes antes de programar nuevas salidas.</span>
+                    </div>
+                </div>
+                <div class="pulse-card warning">
+                    <div class="pulse-icon">GO</div>
+                    <div>
+                        <strong>Siguiente movimiento</strong>
+                        <span>Usa el buscador del menú para saltar directo a cualquier módulo.</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="top-cards">
+                {% for item in dashboard_top_cards %}
+                    <a class="metric-card status-{{ item.status }}" href="{{ item.url }}">
+                        <div class="metric-icon">{{ item.icon }}</div>
+                        <div>
+                            <div class="metric-label">{{ item.label }}</div>
+                            <div class="metric-value"><strong>{{ item.value }}</strong><span>de {{ item.total }}</span></div>
+                            <div class="progress-row">
+                                <div class="progress-track"><span class="progress-fill" style="width: {{ item.pct }}%;"></span></div>
+                                <small>{{ item.pct }}%</small>
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+
+            <section class="resources-panel metric-card" style="display:block;">
+                <div class="panel-head">
+                    <h2>Disponibilidad de recursos</h2>
+                    <a href="{% url 'disponibilidad_inicio' %}">Ver detalle completo →</a>
+                </div>
+                <div class="resource-grid">
+                    {% for item in dashboard_resource_cards %}
+                        <a class="resource-card status-{{ item.status }}" href="{{ item.url }}">
+                            <div class="resource-icon">{{ item.icon }}</div>
+                            <div>
+                                <div class="resource-label">{{ item.label }}</div>
+                                <div class="resource-value"><strong>{{ item.value }}</strong><span>de {{ item.total }}</span></div>
+                                <div class="progress-row">
+                                    <div class="progress-track"><span class="progress-fill" style="width: {{ item.pct }}%;"></span></div>
+                                    <small>{{ item.pct }}%</small>
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="promo-strip">
+                <div class="promo-badge">OK</div>
+                <div>
+                    <h3>Optimiza tu operación</h3>
+                    <p>Mantén tus recursos disponibles y actualizados para asegurar programación, recolección y liquidaciones sin atrasos.</p>
+                </div>
+                <div class="promo-image"></div>
+            </section>
+
+            <section class="resources-panel metric-card" style="display:block; margin-top:14px;">
+                <div class="panel-head">
+                    <h2>Ganancia semanal por operador</h2>
+                    <a href="{% url 'historico_lista' %}">Ver histórico →</a>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Operador</th>
+                                <th>Viajes</th>
+                                <th>Full</th>
+                                <th>Torton</th>
+                                <th>Camioneta</th>
+                                <th>Ingreso</th>
+                                <th>Pendiente</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fila in ganancia_operadores %}
+                                <tr>
+                                    <td>{{ fila.operador }}</td>
+                                    <td>{{ fila.viajes_semana }}</td>
+                                    <td>{{ fila.full }}</td>
+                                    <td>{{ fila.torton }}</td>
+                                    <td>{{ fila.camioneta }}</td>
+                                    <td>${{ fila.ingreso_estimado|floatformat:2 }}</td>
+                                    <td>${{ fila.pendiente_liquidacion|floatformat:2 }}</td>
+                                    <td><span class="status-badge {% if fila.estado == 'Al dÃ­a' %}status-success{% else %}status-warning{% endif %}">{{ fila.estado }}</span></td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="8">Aún no hay viajes programados esta semana.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="dash-side">
+            <section class="side-card">
+                <h2>Resumen general</h2>
+                <div class="summary-layout">
+                    <div class="donut">
+                        <div class="donut-inner">
+                            <strong>{{ dashboard_summary.disponibles }}</strong>
+                            <span>Disponibles<br>{{ dashboard_summary.pct_disponibles }}%</span>
+                        </div>
+                    </div>
+                    <div class="summary-list">
+                        <div class="summary-item"><span class="dot success"></span><span>Disponibles</span><strong>{{ dashboard_summary.disponibles }}</strong></div>
+                        <div class="summary-item"><span class="dot danger"></span><span>No disponibles</span><strong>{{ dashboard_summary.no_disponibles }}</strong></div>
+                        <div class="summary-item"><span class="dot warning"></span><span>Pendientes</span><strong>{{ dashboard_summary.pendientes }}</strong></div>
+                        <div class="summary-item"><span class="dot purple"></span><span>Bloqueados</span><strong>{{ dashboard_summary.bloqueados }}</strong></div>
+                    </div>
+                </div>
+                <div class="side-total"><span>Total de recursos</span><strong>{{ dashboard_summary.total }}</strong></div>
+            </section>
+
+            <section class="side-card">
+                <div class="panel-head">
+                    <h2>Alertas importantes</h2>
+                </div>
+                <div class="alert-list">
+                    {% for alerta in dashboard_alertas %}
+                        <a class="alert-item status-{{ alerta.status }}" href="{{ alerta.url }}">
+                            <span class="alert-icon">!</span>
+                            <span class="alert-text"><strong>{{ alerta.label }}</strong><span>{{ alerta.detail }}</span></span>
+                            <strong>Ver más →</strong>
+                        </a>
+                    {% empty %}
+                        <div class="activity-item">
+                            <span class="activity-icon">OK</span>
+                            <span class="activity-text"><strong>Sin alertas críticas</strong><span>La operación no reporta pendientes relevantes.</span></span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <p style="text-align:right;"><a class="side-link" href="{% url 'disponibilidad_inicio' %}">Ver todas las alertas →</a></p>
+            </section>
+
+            <section class="side-card">
+                <h2>Actividad reciente</h2>
+                <div class="activity-list" style="margin-top:14px;">
+                    {% for item in dashboard_top_cards %}
+                        <a class="activity-item" href="{{ item.url }}">
+                            <span class="activity-icon">{{ item.icon }}</span>
+                            <span class="activity-text"><strong>{{ item.label }}</strong><span>{{ item.value }} registros actualizados</span></span>
+                            <span class="activity-time">Hoy</span>
+                        </a>
+                    {% endfor %}
+                </div>
+                <p style="text-align:right;"><a class="side-link" href="{% url 'disponibilidad_inicio' %}">Ver historial completo →</a></p>
+            </section>
+        </aside>
+    </section>
+</div>
+{% if tipo_cambio_form %}
+<div class="startup-overlay">
+    <div class="startup-modal small">
+        <h2>Agregando tipo de cambio</h2>
+        <form method="post" action="{% url 'tipo_cambio_guardar' %}">
+            {% csrf_token %}
+            <div class="startup-grid">
+                <label>Fecha</label>
+                {{ tipo_cambio_form.fecha }}
+                <label>Moneda</label>
+                {{ tipo_cambio_form.moneda }}
+                <label>Tipo de cambio</label>
+                {{ tipo_cambio_form.tipo_cambio }}
+                <label>Fuente</label>
+                {{ tipo_cambio_form.fuente }}
+            </div>
+            {{ tipo_cambio_form.observaciones }}
+            <div class="startup-actions">
+                <button type="submit">Aceptar</button>
+                <a href="{% url 'dashboard' %}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% elif aviso_inicio %}
+<div class="startup-overlay">
+    <div class="startup-modal notice">
+        <div class="notice-head">
+            <div>
+                <span>{{ aviso_inicio.tipo }}</span>
+                <h2>{{ aviso_inicio.titulo }}</h2>
+            </div>
+            <strong>ERP Transporte</strong>
+        </div>
+        <div class="notice-body">
+            <p>{{ aviso_inicio.mensaje|linebreaksbr }}</p>
+            {% if aviso_inicio.fecha_evento %}
+                <div class="notice-date">{{ aviso_inicio.fecha_evento|date:"d \\d\\e F, H:i" }}</div>
+            {% endif %}
+            {% if aviso_inicio.url_accion %}
+                <p><a class="notice-link" href="{{ aviso_inicio.url_accion }}" target="_blank" rel="noopener">Abrir enlace</a></p>
+            {% endif %}
+        </div>
+        <form method="post" action="{% url 'aviso_inicio_marcar_leido' aviso_inicio.pk %}">
+            {% csrf_token %}
+            <label class="startup-check"><input type="checkbox" name="no_volver_mostrar"> No volver a mostrar</label>
+            <div class="startup-actions center">
+                <button type="submit">{{ aviso_inicio.texto_boton|default:"OK" }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+<script>
+    (function () {
+        var input = document.getElementById('moduleSearch');
+        if (!input) return;
+        var links = Array.prototype.slice.call(document.querySelectorAll('.dash-nav a'));
+        input.addEventListener('input', function () {
+            var query = input.value.trim().toLowerCase();
+            links.forEach(function (link) {
+                var text = link.textContent.toLowerCase();
+                link.classList.toggle('is-hidden', query && text.indexOf(query) === -1);
+            });
+        });
+    })();
+</script>
+{% endblock %}

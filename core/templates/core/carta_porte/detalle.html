@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Carta Porte</h1>
+<p>
+    <a class="button" href="{% url 'carta_porte_editar' carta.pk %}">Editar</a>
+    <a class="button" href="{% url 'carta_porte_validar' carta.pk %}">Validar</a>
+    <a class="button" href="{% url 'carta_porte_generar' carta.pk %}">Generar / timbrar</a>
+    <a class="button" href="{% url 'carta_porte_pdf' carta.pk %}">PDF</a>
+    <a class="button" href="{% url 'carta_porte_xml' carta.pk %}">XML</a>
+    <a class="button" href="{% url 'carta_porte_lista' %}">Volver</a>
+</p>
+
+<section class="panel">
+    <h2>Resumen</h2>
+    <p><strong>Viaje:</strong> {{ carta.programacion_unidad }}</p>
+    <p><strong>Cliente:</strong> {{ carta.cliente_fiscal|default:"Pendiente" }}</p>
+    <p><strong>Destino:</strong> {{ carta.destino|default:"Pendiente" }}</p>
+    <p><strong>Estado:</strong> <span class="status-{{ carta.semaforo }}">{{ carta.estado }}</span></p>
+    <p><strong>Folio:</strong> {{ carta.folio }}</p>
+    <p><strong>UUID:</strong> {{ carta.uuid }}</p>
+    {% if carta.error_timbrado %}<p><strong>Timbrado:</strong> {{ carta.error_timbrado }}</p>{% endif %}
+    {% if not timbrado_configurado %}<p><strong>Aviso:</strong> Timbrado no configurado. Configure proveedor fiscal/PAC.</p>{% endif %}
+</section>
+
+<section class="panel">
+    <h2>Faltantes</h2>
+    {% if faltantes %}
+        <ul>
+            {% for faltante in faltantes %}<li>{{ faltante }}</li>{% endfor %}
+        </ul>
+    {% else %}
+        <p>Sin faltantes internos detectados.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Mercancias</h2>
+    <table>
+        <thead><tr><th>Producto</th><th>Descripcion</th><th>Cantidad</th><th>Peso</th></tr></thead>
+        <tbody>
+            {% for mercancia in carta.mercancias.all %}
+                <tr>
+                    <td>{{ mercancia.producto_texto|default:mercancia.producto }}</td>
+                    <td>{{ mercancia.descripcion }}</td>
+                    <td>{{ mercancia.cantidad }}</td>
+                    <td>{{ mercancia.peso }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">Sin mercancias capturadas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="panel">
+    <h2>Relacion factura</h2>
+    {% if factura %}
+        <p><strong>Factura:</strong> <a href="{% url 'facturacion_detalle' factura.pk %}">{{ factura }}</a></p>
+        <p><strong>Estado factura:</strong> {{ factura.estado }}</p>
+        <p><strong>UUID factura:</strong> {{ factura.uuid }}</p>
+    {% else %}
+        <p>Sin factura relacionada.</p>
+        <p><a class="button" href="{% url 'facturacion_desde_viaje' carta.programacion_unidad.pk %}">Crear factura desde este viaje</a></p>
+    {% endif %}
+</section>
+{% endblock %}

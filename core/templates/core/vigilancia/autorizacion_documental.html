@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Autorizacion documental excepcional</h1>
+
+<section class="panel">
+    <p><strong>Viaje:</strong> {{ programacion }}</p>
+    <p><strong>Carta Porte:</strong> {{ estado_documental.carta_estado }}</p>
+    <p><strong>Factura:</strong> {{ estado_documental.factura_estado }}</p>
+    {% if estado_documental.faltantes %}
+        <ul>
+            {% for faltante in estado_documental.faltantes %}<li>{{ faltante }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Autorizar salida excepcional</button>
+        <a class="button" href="{% url 'vigilancia_detalle' programacion.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

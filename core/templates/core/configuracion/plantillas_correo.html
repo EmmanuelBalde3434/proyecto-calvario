@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="wide-panel">
+    <h1>Plantillas de Correo</h1>
+    <p>Plantillas reutilizables para facturas, viajes, cartas porte, liquidaciones, cobranza y avisos.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <h2>{% if plantilla %}Modificar plantilla{% else %}Creación de plantilla{% endif %}</h2>
+        <div class="form-grid">
+            {% for field in form %}
+                <label>
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}
+                </label>
+            {% endfor %}
+        </div>
+        <p>
+            <button type="submit">Aceptar</button>
+            <a class="button" href="{% url 'plantillas_correo_lista' %}">Nueva</a>
+            <a class="button" href="{% url 'dashboard' %}">Cancelar</a>
+        </p>
+    </form>
+
+    <h2>Plantillas configuradas</h2>
+    <table>
+        <thead><tr><th>Código</th><th>Descripción</th><th>Tipo</th><th>Asunto</th><th>Activa</th><th>Acción</th></tr></thead>
+        <tbody>
+            {% for item in plantillas %}
+                <tr>
+                    <td>{{ item.codigo }}</td>
+                    <td>{{ item.descripcion }}</td>
+                    <td>{{ item.get_tipo_display }}</td>
+                    <td>{{ item.asunto }}</td>
+                    <td>{% if item.activa %}Sí{% else %}No{% endif %}</td>
+                    <td><a href="?editar={{ item.pk }}">Modificar</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Sin plantillas registradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

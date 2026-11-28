@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+{% if venta %}
+<section class="panel">
+    <h2>Información de venta</h2>
+    <p><strong>Fecha:</strong> {{ venta.fecha }}</p>
+    <p><strong>Prioridad:</strong> {{ venta.prioridad }}</p>
+    <p><strong>Destino:</strong> {{ venta.destino }}</p>
+    <p><strong>Cliente:</strong> {{ venta.cliente }}</p>
+    <p><strong>Cajas:</strong> {{ venta.numero_cajas }}</p>
+    <p><strong>Piezas:</strong> {{ venta.piezas }}</p>
+    <p><strong>Peso:</strong> {{ venta.peso }}</p>
+    <p><strong>Tipo producto:</strong> {{ venta.tipo_producto }}</p>
+    <p><strong>Descripción:</strong> {{ venta.descripcion_producto }}</p>
+    <p><strong>Observaciones:</strong> {{ venta.comentarios }}</p>
+</section>
+{% endif %}
+{% if programacion %}
+    {% include 'core/programacion_remolques/resumen.html' %}
+{% endif %}
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'programacion_remolques_lista' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

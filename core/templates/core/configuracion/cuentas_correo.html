@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="wide-panel">
+    <h1>Cuentas de Correo</h1>
+    <p>Configura qué correo se usa para enviar facturas, viajes, cartas porte, liquidaciones y avisos.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <h2>{% if cuenta %}Modificar cuenta{% else %}Agregar cuenta{% endif %}</h2>
+        <div class="form-grid">
+            {% for field in form %}
+                <label>
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}
+                </label>
+            {% endfor %}
+        </div>
+        <p>
+            <button type="submit">Grabar</button>
+            <a class="button" href="{% url 'cuentas_correo_lista' %}">Nueva</a>
+            <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+        </p>
+    </form>
+
+    <h2>Cuentas configuradas</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Servidor</th>
+                <th>Puerto</th>
+                <th>Usuario</th>
+                <th>Seguridad</th>
+                <th>Activo</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cuentas %}
+                <tr>
+                    <td>{{ item.get_tipo_cuenta_display }}</td>
+                    <td>{{ item.servidor }}</td>
+                    <td>{{ item.puerto }}</td>
+                    <td>{{ item.usuario }}</td>
+                    <td>{{ item.get_seguridad_display }}</td>
+                    <td>{% if item.activo %}Sí{% else %}No{% endif %}</td>
+                    <td><a href="?editar={{ item.pk }}">Modificar</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Sin cuentas configuradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

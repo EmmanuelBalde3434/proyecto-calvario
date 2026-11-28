@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Almacenes</h1>
+
+<div class="module-grid">
+    {% for area in areas %}
+        <a class="module-card" href="{% url 'almacen_area_lista' area.slug %}">
+            <h2>{{ area.nombre }}</h2>
+            <p>Abrir área</p>
+        </a>
+    {% empty %}
+        <section class="panel">No tienes áreas asignadas.</section>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ERP Transporte</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+        header {
+            background: #102033;
+            color: white;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .brand img {
+            max-width: 180px;
+            max-height: 60px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            background: white;
+            border-radius: 6px;
+            padding: 4px;
+        }
+        .brand-title {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .brand-title strong {
+            font-size: 18px;
+        }
+        .brand-title span {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+        main {
+            max-width: 1180px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+        a {
+            color: #0f766e;
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .nav a,
+        .nav button {
+            color: white;
+        }
+        .nav button {
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            font: inherit;
+            text-decoration: underline;
+        }
+        .panel,
+        .module-card {
+            background: white;
+            border: 1px solid #d8dee8;
+            border-radius: 6px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .section-title {
+            margin: 28px 0 12px;
+            font-size: 20px;
+        }
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+        .module-card {
+            display: block;
+            min-height: 72px;
+            text-decoration: none;
+            color: #1f2937;
+        }
+        .module-card:hover {
+            border-color: #0f766e;
+            box-shadow: 0 3px 10px rgba(15, 118, 110, 0.12);
+        }
+        .module-card h2 {
+            font-size: 17px;
+            margin: 0 0 6px;
+        }
+        .module-card p {
+            color: #64748b;
+            margin: 0;
+            font-size: 13px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input,
+        select,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 6px 0 14px;
+            padding: 8px;
+        }
+        button,
+        .button {
+            background: #0f766e;
+            border: 0;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            display: inline-block;
+            padding: 9px 14px;
+            text-decoration: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #eef2f7;
+        }
+        .messages {
+            list-style: none;
+            padding: 0;
+        }
+        .messages li {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            padding: 10px;
+        }
+        .errorlist {
+            color: #b91c1c;
+        }
+        .status-badge {
+            border-radius: 999px;
+            display: inline-block;
+            font-weight: bold;
+            padding: 4px 9px;
+        }
+        .status-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .row-closed td {
+            background: #ecfdf5;
+            border-color: #bbf7d0;
+        }
+        .row-programmed td {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .row-traveling td {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+        .trip-label {
+            border-radius: 999px;
+            display: inline-block;
+            font-weight: bold;
+            padding: 4px 9px;
+            white-space: nowrap;
+        }
+        .trip-label-closed {
+            background: #bbf7d0;
+            color: #166534;
+        }
+        .trip-label-programmed {
+            background: #fecaca;
+            color: #991b1b;
+        }
+        .trip-label-traveling {
+            background: #fde68a;
+            color: #92400e;
+        }
+        .dashboard-stats {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            margin-bottom: 22px;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid #d8dee8;
+            border-radius: 6px;
+            padding: 14px;
+        }
+        .stat-card strong {
+            display: block;
+            font-size: 24px;
+            margin-top: 4px;
+        }
+        .erp-sirena-stack {
+            position: fixed;
+            right: 18px;
+            top: 86px;
+            width: min(380px, calc(100vw - 36px));
+            z-index: 9999;
+        }
+        .erp-sirena {
+            animation: sirenaPulse 1.2s ease-in-out infinite;
+            background: #fff;
+            border: 3px solid #dc001b;
+            border-radius: 14px;
+            box-shadow: 0 18px 44px rgba(127, 29, 29, .28);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        .erp-sirena-head {
+            background: #dc001b;
+            color: #fff;
+            font-weight: bold;
+            padding: 10px 12px;
+        }
+        .erp-sirena-body {
+            color: #111827;
+            padding: 12px;
+        }
+        @keyframes sirenaPulse {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+        :root {
+            --erp-navy: #0b1f38;
+            --erp-blue: #1557d8;
+            --erp-blue-dark: #0b348f;
+            --erp-yellow: #ffc400;
+            --erp-red: #e4002b;
+            --erp-white: #ffffff;
+            --erp-ink: #06162c;
+            --erp-muted: #52627a;
+            --erp-line: #d7e1f0;
+            --erp-panel: rgba(255, 255, 255, .94);
+        }
+        body {
+            background:
+                radial-gradient(circle at top left, rgba(255, 196, 0, .18), transparent 30%),
+                linear-gradient(135deg, #f7fbff 0%, #eef4fb 48%, #fff7d6 100%);
+            color: var(--erp-ink);
+            font-size: 16px;
+        }
+        header {
+            background: linear-gradient(90deg, var(--erp-navy), #061120 60%, var(--erp-blue-dark));
+            border-bottom: 5px solid var(--erp-yellow);
+            box-shadow: 0 18px 40px rgba(6, 22, 44, .18);
+            min-height: 72px;
+        }
+        .brand img {
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+        }
+        .nav a,
+        .nav button {
+            border-radius: 999px;
+            color: var(--erp-white);
+            font-weight: 800;
+            padding: 9px 14px;
+            text-decoration: none;
+        }
+        .nav a:hover,
+        .nav button:hover {
+            background: rgba(255, 196, 0, .16);
+            color: var(--erp-yellow);
+        }
+        main {
+            max-width: 1420px;
+            padding: 0 22px 34px;
+        }
+        h1 {
+            color: var(--erp-ink);
+            font-size: clamp(30px, 3vw, 46px);
+            letter-spacing: 0;
+            margin: 12px 0 22px;
+        }
+        h2,
+        .section-title {
+            color: var(--erp-ink);
+            font-weight: 900;
+        }
+        .panel,
+        .module-card,
+        .card,
+        .stat-card {
+            background: var(--erp-panel);
+            border: 1px solid var(--erp-line);
+            border-radius: 14px;
+            box-shadow: 0 18px 44px rgba(11, 31, 56, .10);
+        }
+        .panel,
+        .card {
+            padding: 22px;
+        }
+        .module-card {
+            border-left: 8px solid var(--erp-blue);
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+        .module-card:hover {
+            border-color: var(--erp-yellow);
+            box-shadow: 0 24px 60px rgba(21, 87, 216, .18);
+            transform: translateY(-2px);
+        }
+        button,
+        .button {
+            background: linear-gradient(135deg, #087f7a, #045c70);
+            border: 0;
+            border-radius: 9px;
+            box-shadow: 0 8px 18px rgba(8, 127, 122, .20);
+            font-weight: 800;
+            margin: 4px 4px 4px 0;
+            padding: 11px 17px;
+        }
+        button:hover,
+        .button:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        input,
+        select,
+        textarea {
+            background: #fbfdff;
+            border: 1px solid #b9c7da;
+            border-radius: 9px;
+            color: var(--erp-ink);
+            font-size: 15px;
+            min-height: 42px;
+            padding: 10px 12px;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--erp-blue);
+            box-shadow: 0 0 0 4px rgba(21, 87, 216, .14);
+            outline: none;
+        }
+        label {
+            color: var(--erp-ink);
+            display: inline-block;
+            font-weight: 900;
+            margin-top: 4px;
+        }
+        table {
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(11, 31, 56, .08);
+            overflow: hidden;
+        }
+        th {
+            background: linear-gradient(135deg, var(--erp-navy), var(--erp-blue-dark));
+            border-color: rgba(255, 255, 255, .16);
+            color: var(--erp-white);
+            font-weight: 900;
+        }
+        td {
+            background: rgba(255, 255, 255, .94);
+            border-color: #dce5f2;
+        }
+        tr:nth-child(even) td {
+            background: #f8fbff;
+        }
+        .row-closed td {
+            background: #e7faef;
+        }
+        .row-programmed td {
+            background: #fff0f2;
+        }
+        .row-traveling td {
+            background: #fff7d9;
+        }
+        .messages li {
+            border-radius: 12px;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, .12);
+            font-weight: 700;
+        }
+        .status-success,
+        .trip-label-closed {
+            background: #d8f7e4;
+            color: #007a33;
+        }
+        .status-danger,
+        .trip-label-programmed {
+            background: #ffe1e7;
+            color: var(--erp-red);
+        }
+        .status-warning,
+        .trip-label-traveling {
+            background: #fff0bc;
+            color: #a16500;
+        }
+        @media (max-width: 760px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            main {
+                padding: 0 12px 28px;
+            }
+            .panel,
+            .card {
+                padding: 16px;
+            }
+        }
+        /* Tema visual general: acerca todos los modulos al estilo de Operadores/Dashboard. */
+        body:not(:has(.app-dashboard)) {
+            background:
+                radial-gradient(circle at 10% 0%, rgba(255, 196, 0, .16), transparent 26%),
+                radial-gradient(circle at 92% 10%, rgba(21, 87, 216, .12), transparent 30%),
+                linear-gradient(135deg, #f8fbff 0%, #eef5ff 58%, #fffaf0 100%);
+        }
+        body:not(:has(.app-dashboard)) header {
+            background: rgba(255, 255, 255, .94);
+            border-bottom: 1px solid #dfe7f3;
+            box-shadow: 0 14px 36px rgba(8, 36, 92, .10);
+            color: var(--erp-ink);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        body:not(:has(.app-dashboard)) .brand-title strong {
+            color: var(--erp-blue-dark);
+            font-size: 21px;
+            font-weight: 900;
+        }
+        body:not(:has(.app-dashboard)) .brand-title span {
+            color: var(--erp-muted);
+        }
+        body:not(:has(.app-dashboard)) .nav a,
+        body:not(:has(.app-dashboard)) .nav button {
+            background: #f3f7ff;
+            border: 1px solid #dbe6f7;
+            color: #24395f;
+        }
+        body:not(:has(.app-dashboard)) .nav a:hover,
+        body:not(:has(.app-dashboard)) .nav button:hover {
+            background: #fff6df;
+            border-color: #ffdf91;
+            color: var(--erp-blue-dark);
+        }
+        body:not(:has(.app-dashboard)) main {
+            max-width: 1480px;
+            padding-top: 24px;
+        }
+        body:not(:has(.app-dashboard)) h1 {
+            align-items: center;
+            color: var(--erp-ink);
+            display: flex;
+            gap: 12px;
+            font-size: clamp(28px, 2.6vw, 42px);
+            margin-bottom: 18px;
+        }
+        body:not(:has(.app-dashboard)) h1::before {
+            background: linear-gradient(135deg, var(--erp-blue), var(--erp-blue-dark));
+            border-radius: 12px;
+            box-shadow: 0 10px 22px rgba(21, 87, 216, .22);
+            color: #fff;
+            content: "ERP";
+            display: inline-flex;
+            flex: 0 0 auto;
+            font-size: 13px;
+            font-weight: 900;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+        }
+        body:not(:has(.app-dashboard)) .panel,
+        body:not(:has(.app-dashboard)) .wide-panel,
+        body:not(:has(.app-dashboard)) .home-panel,
+        body:not(:has(.app-dashboard)) .card,
+        body:not(:has(.app-dashboard)) .stat-card {
+            background: rgba(255, 255, 255, .96);
+            border: 1px solid #dfe7f3;
+            border-radius: 14px;
+            box-shadow: 0 14px 34px rgba(8, 36, 92, .08);
+        }
+        body:not(:has(.app-dashboard)) .panel h2:first-child,
+        body:not(:has(.app-dashboard)) .wide-panel h2:first-child,
+        body:not(:has(.app-dashboard)) .card h2:first-child {
+            color: var(--erp-blue-dark);
+            margin-top: 0;
+        }
+        body:not(:has(.app-dashboard)) .button,
+        body:not(:has(.app-dashboard)) button[type="submit"],
+        body:not(:has(.app-dashboard)) button:not(.link-button) {
+            background: linear-gradient(135deg, var(--erp-blue), var(--erp-blue-dark));
+            border-radius: 9px;
+            box-shadow: 0 10px 22px rgba(21, 87, 216, .18);
+            color: #fff;
+        }
+        body:not(:has(.app-dashboard)) .button:nth-of-type(2n) {
+            background: linear-gradient(135deg, #ffb000, #ff8a00);
+            color: #102033;
+        }
+        body:not(:has(.app-dashboard)) form .button,
+        body:not(:has(.app-dashboard)) a.button[href*="eliminar"],
+        body:not(:has(.app-dashboard)) a.button[href*="cancel"] {
+            background: linear-gradient(135deg, #ef233c, #c90018);
+            color: #fff;
+        }
+        body:not(:has(.app-dashboard)) table {
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: hidden;
+        }
+        body:not(:has(.app-dashboard)) th {
+            background: linear-gradient(135deg, #08245c, #1557d8);
+            color: #fff;
+        }
+        body:not(:has(.app-dashboard)) td {
+            background: #fff;
+        }
+        body:not(:has(.app-dashboard)) tr:nth-child(even) td {
+            background: #f8fbff;
+        }
+        body:not(:has(.app-dashboard)) input,
+        body:not(:has(.app-dashboard)) select,
+        body:not(:has(.app-dashboard)) textarea {
+            background: #fff;
+            border-color: #c8d6ea;
+        }
+        body:not(:has(.app-dashboard)) input:focus,
+        body:not(:has(.app-dashboard)) select:focus,
+        body:not(:has(.app-dashboard)) textarea:focus {
+            border-color: var(--erp-blue);
+            box-shadow: 0 0 0 4px rgba(21, 87, 216, .14);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            {% if empresa_logo_activo %}
+                <img src="{{ empresa_logo_activo.logo.url }}" alt="{{ empresa_logo_activo.nombre_empresa }}">
+            {% else %}
+                <div class="brand-title">
+                    <strong>ERP Transporte</strong>
+                </div>
+            {% endif %}
+        </div>
+        <div class="nav">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Inicio</a>
+                <a href="{% url 'operadores_mapa' %}">Mapa operadores</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'admin:index' %}">Admin</a>
+                {% endif %}
+                <form action="{% url 'logout' %}" method="post" style="display:inline">
+                    {% csrf_token %}
+                    <button type="submit">Salir</button>
+                </form>
+            {% endif %}
+        </div>
+    </header>
+    {% if notificaciones_erp %}
+        <div class="erp-sirena-stack" data-auto-hide-ms="180000">
+            {% for notificacion in notificaciones_erp %}
+                <div class="erp-sirena">
+                    <div class="erp-sirena-head">🚨 {{ notificacion.titulo }}</div>
+                    <div class="erp-sirena-body">
+                        <strong>{{ notificacion.modulo_destino|default:"ERP" }}</strong><br>
+                        {{ notificacion.mensaje }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <main>
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        (function () {
+            var stack = document.querySelector('.erp-sirena-stack');
+            if (!stack) return;
+            var ms = parseInt(stack.getAttribute('data-auto-hide-ms') || '180000', 10);
+            window.setTimeout(function () {
+                stack.style.display = 'none';
+            }, ms);
+        })();
+    </script>
+</body>
+</html>

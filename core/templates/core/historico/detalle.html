@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Detalle histórico de viaje</h1>
+{% include 'core/programacion_unidades/resumen.html' %}
+<section class="panel">
+    <h2>Vigilancia</h2>
+    <p><strong>Salida confirmada:</strong> {% if programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.salida_confirmada %}Sí{% else %}No{% endif %}</p>
+    <p><strong>Fecha salida:</strong> {% if programacion.registro_vigilancia_seguro %}{{ programacion.registro_vigilancia_seguro.fecha_salida }}{% endif %}</p>
+    <p><strong>Regreso confirmado:</strong> {% if programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.regreso_confirmado %}Sí{% else %}No{% endif %}</p>
+    <p><strong>Fecha regreso:</strong> {% if programacion.registro_vigilancia_seguro %}{{ programacion.registro_vigilancia_seguro.fecha_regreso }}{% endif %}</p>
+</section>
+<section class="panel">
+    <h2>Liquidacion del viaje</h2>
+    {% if programacion.liquidacion_viaje_segura %}
+        <p><strong>Estado liquidacion:</strong> {{ programacion.liquidacion_viaje_segura.estado_liquidacion }}</p>
+        <p><strong>Color:</strong> <span class="status-{{ programacion.liquidacion_viaje_segura.color_estado }}">{{ programacion.liquidacion_color_texto }}</span></p>
+        <p><strong>Total gastos:</strong> {{ programacion.liquidacion_viaje_segura.total_gastos }}</p>
+        <p><strong>Total descuentos:</strong> {{ programacion.liquidacion_viaje_segura.total_descuentos }}</p>
+        <p><strong>Total bonos:</strong> {{ programacion.liquidacion_viaje_segura.total_bonos }}</p>
+        <p><strong>Saldo pendiente:</strong> {{ programacion.liquidacion_viaje_segura.saldo_pendiente }}</p>
+    {% endif %}
+</section>
+<section class="panel">
+    <h2>Liquidacion del operador</h2>
+    {% if programacion.estado_liquidacion_operador %}
+        <p><strong>Pendientes:</strong> {{ programacion.estado_liquidacion_operador.cantidad_pendientes }}</p>
+        <p><strong>Semaforo:</strong> <span class="status-{{ programacion.estado_liquidacion_operador.color }}">{{ programacion.estado_liquidacion_operador.mensaje }}</span></p>
+        <p><strong>Puede salir:</strong> {% if programacion.estado_liquidacion_operador.puede_salir %}Si{% else %}No{% endif %}</p>
+    {% else %}
+        <p>Sin operador.</p>
+    {% endif %}
+</section>
+<section class="panel">
+    <h2>Documentacion fiscal</h2>
+    <p><strong>Carta Porte:</strong> {{ programacion.estado_documental.carta_estado }}</p>
+    {% if programacion.estado_documental.carta %}
+        <p><strong>Folio Carta Porte:</strong> {{ programacion.estado_documental.carta.folio }}</p>
+        <p><strong>UUID Carta Porte:</strong> {{ programacion.estado_documental.carta.uuid }}</p>
+        <p><a href="{% url 'carta_porte_detalle' programacion.estado_documental.carta.pk %}">Ver Carta Porte</a></p>
+    {% endif %}
+    <p><strong>Factura:</strong> {{ programacion.estado_documental.factura_estado }}</p>
+    {% if programacion.estado_documental.factura %}
+        <p><strong>Folio factura:</strong> {{ programacion.estado_documental.factura.folio_interno }}</p>
+        <p><strong>UUID factura:</strong> {{ programacion.estado_documental.factura.uuid }}</p>
+        <p><a href="{% url 'facturacion_detalle' programacion.estado_documental.factura.pk %}">Ver factura</a></p>
+    {% endif %}
+    <p><strong>Estado documental:</strong> <span class="status-{{ programacion.estado_documental.color }}">{% if programacion.estado_documental.autorizado %}Autorizado{% else %}Pendiente{% endif %}</span></p>
+</section>
+<a class="button" href="{% url 'historico_lista' %}">Volver</a>
+{% endblock %}

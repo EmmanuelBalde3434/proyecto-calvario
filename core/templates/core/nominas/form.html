@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Revisar nomina</h1>
+
+<div class="card">
+  <h2>{{ nomina.operador }}</h2>
+  <p>Semana {{ nomina.semana_inicio }} a {{ nomina.semana_fin }}</p>
+  <p>Viajes realizados: {{ nomina.total_viajes }} | Asistencias: {{ nomina.total_asistencias }} | Costo viajes: {{ nomina.total_costo_viajes }}</p>
+  <p>La asistencia puede venir de viajes aceptados o de checadas validas del operador.</p>
+  <p>Los viajes, costos, pago diario, descuentos y premios se calculan desde los módulos del ERP.</p>
+</div>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p><strong>Total calculado automatico:</strong> {{ nomina.total_nomina }}</p>
+    <button type="submit">Guardar</button>
+    <a class="button" href="{% url 'nominas_lista' %}?semana={{ nomina.semana_inicio|date:'Y-m-d' }}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

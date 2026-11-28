@@ -1,0 +1,121 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Detalle del viaje</h2>
+    {% if aviso %}
+        <span class="status status-{{ aviso.estado_aviso|lower }}">{{ aviso.estado_aviso }}</span>
+    {% else %}
+        <span class="status status-pendiente">Sin aviso generado</span>
+    {% endif %}
+    {% if viaje_cerrado %}
+        <p><span class="status status-aprobado">Cerrado por Vigilancia</span></p>
+        <p class="muted">Este viaje ya no puede modificarse desde el portal del operador.</p>
+    {% endif %}
+    <div class="actions">
+        {% if viaje_cerrado %}
+            <a class="button secondary" href="{% url 'operador_viaje_bitacora' programacion.pk %}">Ver bitacora solo consulta</a>
+        {% else %}
+            {% if not aviso and puede_generar_aviso %}
+                <a class="button" href="{% url 'operador_aviso_whatsapp' programacion.pk %}">Generar aviso al operador</a>
+            {% endif %}
+            {% if aviso and not aviso.codigo_verificado %}
+                <a class="button" href="{% url 'operador_viaje_verificar' programacion.pk %}">Verificar codigo</a>
+            {% endif %}
+            {% if aviso and aviso.codigo_verificado and aviso.respuesta_operador != 'Aceptado' %}
+                <a class="button success" href="{% url 'operador_viaje_aceptar' programacion.pk %}">Continuar y aceptar viaje</a>
+                <a class="button danger" href="{% url 'operador_viaje_rechazar' programacion.pk %}">No estoy disponible</a>
+            {% endif %}
+            {% if aviso and aviso.estado_aviso == 'Aceptado' %}
+                {% if not checklist or checklist.estado_checklist == 'Pendiente' %}
+                    <a class="button success" href="{% url 'operador_viaje_checklist' programacion.pk %}">Continuar al checklist de la unidad</a>
+                {% elif checklist.estado_checklist == 'Rechazado' %}
+                    <a class="button danger" href="{% url 'operador_viaje_checklist' programacion.pk %}">Checklist con punto critico, revisar</a>
+                {% else %}
+                    <a class="button success" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'iniciar' %}">Iniciar viaje</a>
+                {% endif %}
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'parada' %}">Detencion / motivo</a>
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'cliente' %}">Llegada con cliente</a>
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'salida_cliente' %}">Salida de cliente</a>
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'evaluacion' %}">Evaluacion de servicio</a>
+                <a class="button warning" href="{% url 'operador_viaje_gasto_nuevo' programacion.pk %}">Registrar gasto</a>
+                <a class="button secondary" href="{% url 'operador_viaje_bitacora' programacion.pk %}">Ver bitacora</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+{% if aviso %}
+<div class="card">
+    <h3>Mensaje de viaje</h3>
+    <p><strong>Codigo de verificacion:</strong> {{ aviso.codigo_verificacion }}</p>
+    <p><strong>Codigo verificado:</strong> {% if aviso.codigo_verificado %}Si{% else %}No{% endif %}</p>
+    <p><strong>Estado aviso:</strong> {{ aviso_visual.aviso_texto }}</p>
+    <p><strong>Metodo envio:</strong> {{ aviso_visual.metodo_envio }}</p>
+    <p><strong>Respuesta:</strong> {{ aviso_visual.respuesta_texto }}</p>
+    <pre>{{ aviso.mensaje_generado }}</pre>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Portal operador</h3>
+    <div class="data-grid">
+        <div class="data-row"><strong>Checklist</strong><span>{% if checklist %}{{ checklist.estado_checklist }}{% else %}Pendiente{% endif %}</span></div>
+        <div class="data-row"><strong>Eventos de bitacora</strong><span>{{ eventos_bitacora }}</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Venta</h3>
+    <div class="data-grid">
+        <div class="data-row"><strong>Fecha</strong><span>{{ venta.fecha|default:'' }}</span></div>
+        <div class="data-row"><strong>Cliente</strong><span>{{ venta.cliente|default:'' }}</span></div>
+        <div class="data-row"><strong>Destino</strong><span>{{ venta.destino|default:'' }}</span></div>
+        <div class="data-row"><strong>Cajas</strong><span>{{ venta.numero_cajas|default:'' }}</span></div>
+        <div class="data-row"><strong>Piezas</strong><span>{{ venta.piezas|default:'' }}</span></div>
+        <div class="data-row"><strong>Peso</strong><span>{{ venta.peso|default:'' }}</span></div>
+        <div class="data-row"><strong>Tipo producto</strong><span>{{ venta.tipo_producto|default:'' }}</span></div>
+        <div class="data-row"><strong>Descripcion</strong><span>{{ venta.descripcion_producto|default:'' }}</span></div>
+        <div class="data-row"><strong>Observaciones</strong><span>{{ venta.comentarios|default:'' }}</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Remolques / Almacen</h3>
+    <div class="data-grid">
+        <div class="data-row"><strong>Remolque 1</strong><span>{{ programacion_remolque.remolque_1|default:programacion_remolque.remolque }}</span></div>
+        <div class="data-row"><strong>Remolque 2</strong><span>{{ programacion_remolque.remolque_2|default:'' }}</span></div>
+        <div class="data-row"><strong>Remision</strong><span>{{ programacion_remolque.numero_remision|default:'' }}</span></div>
+        <div class="data-row"><strong>Pedido</strong><span>{{ programacion_remolque.numero_pedido|default:'' }}</span></div>
+        <div class="data-row"><strong>Guia</strong><span>{{ programacion_remolque.numero_guia|default:'' }}</span></div>
+        <div class="data-row"><strong>Vale salida</strong><span>{{ programacion_remolque.numero_vale_salida|default:'' }}</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Programacion</h3>
+    <div class="data-grid">
+        <div class="data-row"><strong>Unidad</strong><span>{{ programacion.unidad }}</span></div>
+        <div class="data-row"><strong>Dolly</strong><span>{{ programacion.dolly|default:'' }}</span></div>
+        <div class="data-row"><strong>Operador</strong><span>{{ programacion.operador }}</span></div>
+        <div class="data-row"><strong>Tipo viaje</strong><span>{{ programacion.tipo_viaje }}</span></div>
+        <div class="data-row"><strong>Vale cena</strong><span>{{ programacion.numero_vale_cena }}</span></div>
+        <div class="data-row"><strong>Estado</strong><span>{{ programacion.estado }}</span></div>
+        <div class="data-row"><strong>Observaciones</strong><span>{{ programacion.observaciones_programacion }}</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Vigilancia</h3>
+    {% if vigilancia %}
+        <div class="data-grid">
+            <div class="data-row"><strong>Salida confirmada</strong><span>{{ vigilancia.salida_confirmada|yesno:'Si,No' }}</span></div>
+            <div class="data-row"><strong>Fecha salida</strong><span>{{ vigilancia.fecha_salida|default:'' }}</span></div>
+            <div class="data-row"><strong>Regreso confirmado</strong><span>{{ vigilancia.regreso_confirmado|yesno:'Si,No' }}</span></div>
+            <div class="data-row"><strong>Fecha regreso</strong><span>{{ vigilancia.fecha_regreso|default:'' }}</span></div>
+        </div>
+    {% else %}
+        <p class="muted">Sin registro de vigilancia todavia.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Mis viajes</h2>
+    {% if es_admin_portal %}
+        <p class="muted">Vista de validación Admin: se muestran viajes con operador asignado.</p>
+    {% else %}
+        <p class="muted">Operador: {{ operador.nombre }}</p>
+    {% endif %}
+</div>
+
+{% for viaje in viajes %}
+    <div class="card">
+        {% with programacion=viaje.programacion aviso=viaje.aviso venta=viaje.programacion_remolque.venta %}
+            <h3>{{ venta.cliente|default:'Sin cliente' }}</h3>
+            <p><strong>Fecha:</strong> {{ programacion.fecha_programacion }}</p>
+            <p><strong>Destino:</strong> {{ venta.destino|default:'Sin destino' }}</p>
+            <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+            <p><strong>Remolque 1:</strong> {{ viaje.programacion_remolque.remolque_1|default:viaje.programacion_remolque.remolque }}</p>
+            <p><strong>Remolque 2:</strong> {{ viaje.programacion_remolque.remolque_2|default:'' }}</p>
+            <p><strong>Dolly:</strong> {{ programacion.dolly|default:'' }}</p>
+            <p><strong>Tipo:</strong> {{ programacion.tipo_viaje }}</p>
+            <p><strong>Estado viaje:</strong> {{ programacion.estado }}</p>
+            {% if viaje.viaje_cerrado %}
+                <span class="status status-aprobado">Cerrado por Vigilancia</span>
+            {% endif %}
+            {% if aviso %}
+                <span class="status status-{{ aviso.estado_aviso|lower }}">{{ aviso.estado_aviso }}</span>
+                <p><strong>Método envío:</strong> {{ viaje.aviso_visual.metodo_envio }}</p>
+                <p><strong>Código verificado:</strong> {% if aviso.codigo_verificado %}Sí{% else %}No{% endif %}</p>
+                <p><strong>Respuesta:</strong> {{ viaje.aviso_visual.respuesta_texto }}</p>
+            {% else %}
+                <span class="status status-pendiente">Sin aviso generado</span>
+            {% endif %}
+            <div class="actions">
+                <a class="button" href="{% url 'operador_viaje_detalle' programacion.pk %}">
+                    {% if viaje.viaje_cerrado %}Consultar viaje{% else %}Ver viaje{% endif %}
+                </a>
+            </div>
+        {% endwith %}
+    </div>
+{% empty %}
+    <div class="card">
+        <p>No tienes viajes asignados.</p>
+    </div>
+{% endfor %}
+
+<div class="card">
+    <h2>Mis programaciones Huamantla</h2>
+    <p class="muted">Tolvas, remolques y viajes a Huamantla asignados por Programacion.</p>
+</div>
+
+{% for huamantla in huamantlas %}
+    <div class="card">
+        {% with programacion=huamantla.programacion aviso=huamantla.aviso %}
+            <h3>Huamantla - {{ programacion.destino|default:'Sin destino' }}</h3>
+            <p><strong>Fecha:</strong> {{ programacion.fecha_programacion }}</p>
+            <p><strong>Operacion:</strong> {{ programacion.tipo_operacion }}</p>
+            <p><strong>Tipo:</strong> {{ programacion.tipo_viaje }}</p>
+            <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+            <p><strong>Tolva / remolque 1:</strong> {{ programacion.remolque_1 }}</p>
+            <p><strong>Tolva / remolque 2:</strong> {{ programacion.remolque_2|default:'' }}</p>
+            <p><strong>Dolly:</strong> {{ programacion.dolly|default:'' }}</p>
+            <p><strong>Carga salida:</strong> {{ programacion.carga_salida }}</p>
+            <p><strong>Carga retorno:</strong> {{ programacion.carga_retorno }}</p>
+            <p><strong>Estado:</strong> {{ programacion.estado_operativo }}</p>
+            {% if huamantla.cerrada %}
+                <span class="status status-aprobado">Cerrada por Vigilancia</span>
+            {% endif %}
+            {% if aviso %}
+                <span class="status status-{{ aviso.estado_aviso|lower }}">{{ aviso.estado_aviso }}</span>
+                <p><strong>Codigo verificado:</strong> {% if aviso.codigo_verificado %}Si{% else %}No{% endif %}</p>
+                <p><strong>Respuesta:</strong> {{ huamantla.aviso_visual.respuesta_texto }}</p>
+            {% else %}
+                <span class="status status-pendiente">Sin aviso generado</span>
+            {% endif %}
+            <div class="actions">
+                <a class="button" href="{% url 'operador_huamantla_detalle' programacion.pk %}">Ver Huamantla</a>
+            </div>
+        {% endwith %}
+    </div>
+{% empty %}
+    <div class="card">
+        <p>No tienes programaciones Huamantla asignadas.</p>
+    </div>
+{% endfor %}
+
+<div class="card">
+    <h2>Mis recolectas</h2>
+    <p class="muted">Recolectas asignadas por Supervisor.</p>
+</div>
+
+{% for recolecta in recolectas %}
+    <div class="card">
+        {% with programacion=recolecta.programacion aviso=recolecta.aviso %}
+            <h3>Recolecta seccion {{ programacion.seccion }}</h3>
+            <p><strong>Fecha:</strong> {{ programacion.fecha_programacion }}</p>
+            <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+            <p><strong>Remolque:</strong> {{ programacion.remolque }}</p>
+            <p><strong>Dolly:</strong> {{ programacion.dolly|default:'' }}</p>
+            <p><strong>Que lleva:</strong> {{ programacion.carga_para_granja }}</p>
+            <p><strong>Estado:</strong> {{ programacion.estado_operativo }}</p>
+            {% if recolecta.cerrada %}
+                <span class="status status-aprobado">Cerrada por Vigilancia</span>
+            {% endif %}
+            {% if aviso %}
+                <span class="status status-{{ aviso.estado_aviso|lower }}">{{ aviso.estado_aviso }}</span>
+                <p><strong>Codigo verificado:</strong> {% if aviso.codigo_verificado %}Si{% else %}No{% endif %}</p>
+                <p><strong>Respuesta:</strong> {{ recolecta.aviso_visual.respuesta_texto }}</p>
+            {% else %}
+                <span class="status status-pendiente">Sin aviso generado</span>
+            {% endif %}
+            <div class="actions">
+                <a class="button" href="{% url 'operador_recolecta_detalle' programacion.pk %}">Ver recolecta</a>
+            </div>
+        {% endwith %}
+    </div>
+{% empty %}
+    <div class="card">
+        <p>No tienes recolectas asignadas.</p>
+    </div>
+{% endfor %}
+{% endblock %}

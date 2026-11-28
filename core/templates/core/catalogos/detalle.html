@@ -1,0 +1,198 @@
+{% extends 'core/base.html' %}
+{% load core_extras %}
+
+{% block content %}
+{% if catalogo == 'operadores' %}
+<style>
+    .operador-detail {
+        --op-blue: #0b4fd8;
+        --op-blue-dark: #08246b;
+        --op-yellow: #ffc400;
+        --op-red: #dc001b;
+        --op-white: #ffffff;
+        --op-line: #d8e4f5;
+        --op-ink: #07172d;
+    }
+    .operador-profile {
+        background: linear-gradient(135deg, var(--op-blue-dark), var(--op-blue));
+        border-bottom: 7px solid var(--op-yellow);
+        border-radius: 14px;
+        box-shadow: 0 22px 54px rgba(8, 36, 107, .22);
+        color: var(--op-white);
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 92px minmax(0, 1fr) auto;
+        margin-bottom: 18px;
+        padding: 24px;
+    }
+    .operador-avatar {
+        align-items: center;
+        background: var(--op-white);
+        border: 4px solid var(--op-yellow);
+        border-radius: 14px;
+        color: var(--op-blue-dark);
+        display: flex;
+        font-size: 34px;
+        font-weight: 900;
+        height: 92px;
+        justify-content: center;
+        overflow: hidden;
+        width: 92px;
+    }
+    .operador-avatar img {
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+    .operador-profile h1 {
+        color: var(--op-white);
+        margin: 0 0 6px;
+    }
+    .operador-profile p {
+        color: #dbeafe;
+        margin: 0;
+    }
+    .operador-status {
+        align-self: center;
+        background: var(--op-white);
+        border-radius: 12px;
+        padding: 12px;
+    }
+    .operador-detail-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .operador-detail-item {
+        background: var(--op-white);
+        border: 1px solid var(--op-line);
+        border-left: 6px solid var(--op-blue);
+        border-radius: 10px;
+        box-shadow: 0 12px 30px rgba(8, 36, 107, .08);
+        padding: 14px;
+    }
+    .operador-detail-item:nth-child(3n) {
+        border-left-color: var(--op-yellow);
+    }
+    .operador-detail-item:nth-child(4n) {
+        border-left-color: var(--op-red);
+    }
+    .operador-detail-item strong {
+        color: #617089;
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+    .operador-detail-actions {
+        margin-top: 18px;
+    }
+    .operador-detail-actions .button,
+    .operador-detail-actions button {
+        background: var(--op-blue);
+        box-shadow: none;
+    }
+    .operador-detail-actions form:nth-of-type(1) button,
+    .operador-detail-actions .danger-action {
+        background: var(--op-red);
+    }
+    @media (max-width: 760px) {
+        .operador-profile {
+            grid-template-columns: 1fr;
+        }
+        .operador-status {
+            width: fit-content;
+        }
+    }
+</style>
+
+<div class="operador-detail">
+    <section class="operador-profile">
+        <div class="operador-avatar">
+            {% if objeto.foto_reconocimiento %}
+                <img src="{{ objeto.foto_reconocimiento.url }}" alt="{{ objeto.nombre }}">
+            {% else %}
+                {{ objeto.nombre|slice:":1" }}
+            {% endif %}
+        </div>
+        <div>
+            <h1>{{ objeto.nombre }}</h1>
+            <p>{{ objeto.apodo_1028|default:"Sin apodo / 10-28" }} · {{ objeto.usuario|default:"Sin usuario" }}</p>
+        </div>
+        <div class="operador-status">
+            <span class="status-badge status-{{ objeto|estado_clase }}">{{ objeto|estado_texto }}</span>
+        </div>
+    </section>
+
+    <section class="operador-detail-grid">
+        {% for field, label in config.fields %}
+            <div class="operador-detail-item">
+                <strong>{{ label }}</strong>
+                <span>{{ objeto|get_attribute:field|default:"Sin dato" }}</span>
+            </div>
+        {% endfor %}
+    </section>
+
+    <div class="operador-detail-actions">
+        {% if permisos.change %}
+            <a class="button" href="{% url 'catalogo_editar' catalogo objeto.pk %}">Editar</a>
+        {% endif %}
+        {% if permisos.delete %}
+            <a class="button danger-action" href="{% url 'catalogo_eliminar' catalogo objeto.pk %}">Eliminar</a>
+        {% endif %}
+        {% if permisos.block %}
+            <form action="{% url 'catalogo_bloquear' catalogo objeto.pk %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Bloquear</button>
+            </form>
+        {% endif %}
+        {% if permisos.unblock %}
+            <form action="{% url 'catalogo_desbloquear' catalogo objeto.pk %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Desbloquear</button>
+            </form>
+        {% endif %}
+        {% if permisos.cancel %}
+            <form action="{% url 'catalogo_cancelar' catalogo objeto.pk %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Cancelar</button>
+            </form>
+        {% endif %}
+        <a class="button" href="{% url 'catalogo_lista' catalogo %}">Volver</a>
+    </div>
+</div>
+{% else %}
+<h1>{{ config.titulo }}</h1>
+
+<section class="panel">
+    {% for field, label in config.fields %}
+        <p><strong>{{ label }}:</strong> {{ objeto|get_attribute:field }}</p>
+    {% endfor %}
+</section>
+
+{% if permisos.change %}
+    <a class="button" href="{% url 'catalogo_editar' catalogo objeto.pk %}">Editar</a>
+{% endif %}
+{% if permisos.delete %}
+    <a class="button" href="{% url 'catalogo_eliminar' catalogo objeto.pk %}">Eliminar</a>
+{% endif %}
+{% if permisos.block %}
+    <form action="{% url 'catalogo_bloquear' catalogo objeto.pk %}" method="post" style="display:inline">
+        {% csrf_token %}
+        <button type="submit">Bloquear</button>
+    </form>
+{% endif %}
+{% if permisos.unblock %}
+    <form action="{% url 'catalogo_desbloquear' catalogo objeto.pk %}" method="post" style="display:inline">
+        {% csrf_token %}
+        <button type="submit">Desbloquear</button>
+    </form>
+{% endif %}
+{% if permisos.cancel %}
+    <form action="{% url 'catalogo_cancelar' catalogo objeto.pk %}" method="post" style="display:inline">
+        {% csrf_token %}
+        <button type="submit">Cancelar</button>
+    </form>
+{% endif %}
+<a class="button" href="{% url 'catalogo_lista' catalogo %}">Volver</a>
+{% endif %}
+{% endblock %}

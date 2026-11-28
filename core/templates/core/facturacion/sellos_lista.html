@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Catalogo de certificados de sello digital</h1>
+<p>
+    <a class="button" href="{% url 'sello_digital_nuevo' %}">Agregar</a>
+    <a class="button" href="{% url 'facturacion_catalogos' %}">Catalogos</a>
+</p>
+
+<section class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Empresa</th>
+                <th>No. serie</th>
+                <th>Vig. desde</th>
+                <th>Vig. hasta</th>
+                <th>Estatus</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sello in sellos %}
+                <tr>
+                    <td>{{ sello.empresa }}</td>
+                    <td>{{ sello.no_serie|default:"Sin serie" }}</td>
+                    <td>{{ sello.vigente_desde|default:"" }}</td>
+                    <td>{{ sello.vigente_hasta|default:"" }}</td>
+                    <td>{% if sello.activo %}Activo{% else %}Inactivo{% endif %}</td>
+                    <td><a href="{% url 'sello_digital_editar' sello.pk %}">Modificar</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Sin certificados cargados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

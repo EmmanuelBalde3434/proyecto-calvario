@@ -1,0 +1,321 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Monitoreo</h1>
+<p>
+    <a class="button" href="{% url 'monitoreo_ruta_nueva' %}">Nueva ruta</a>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<style>
+    .monitor-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    }
+    #mapa-monitoreo {
+        background: #eef5ff;
+        border: 1px solid #d7e2f2;
+        border-radius: 8px;
+        min-height: 560px;
+        overflow: hidden;
+    }
+    .monitor-list {
+        display: grid;
+        gap: 10px;
+        max-height: 560px;
+        overflow: auto;
+    }
+    .monitor-item {
+        background: #fff;
+        border: 1px solid #dbe6f7;
+        border-radius: 8px;
+        padding: 12px;
+    }
+    .monitor-item strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+    .monitor-meta {
+        color: #526070;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+    .map-empty {
+        align-items: center;
+        color: #64748b;
+        display: flex;
+        font-weight: bold;
+        height: 560px;
+        justify-content: center;
+        text-align: center;
+    }
+    .event-danger {
+        border-left: 6px solid #dc001b;
+    }
+    .event-ok {
+        border-left: 6px solid #16a34a;
+    }
+    .event-info {
+        border-left: 6px solid #0c5ce8;
+    }
+    @media (max-width: 980px) {
+        .monitor-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<section class="panel">
+    <h2>Mapa operativo</h2>
+    <p>Ubicacion reportada desde el GPS del telefono del operador. Las rutas se abren en Google Maps desde el enlace autorizado.</p>
+    <div class="monitor-grid">
+        <div id="mapa-monitoreo"><div class="map-empty">Cargando mapa...</div></div>
+        <div class="monitor-list">
+            {% for ubicacion in ubicaciones %}
+                <div class="monitor-item">
+                    <strong>{{ ubicacion.operador }}</strong>
+                    <div class="monitor-meta">
+                        Unidad: {{ ubicacion.unidad|default:"Sin viaje activo" }}<br>
+                        Destino: {{ ubicacion.destino|default:"" }}<br>
+                        Estado: {{ ubicacion.estado }}<br>
+                        Actualizado: {{ ubicacion.fecha }}<br>
+                        Ruta: {{ ubicacion.ruta|default:"Sin ruta cargada" }}<br>
+                        <a href="{{ ubicacion.maps_url }}" target="_blank" rel="noopener">Abrir posicion</a>
+                        {% if ubicacion.ruta_url %} | <a href="{{ ubicacion.ruta_url }}" target="_blank" rel="noopener">Abrir ruta</a>{% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="monitor-item">
+                    <strong>Sin ubicaciones</strong>
+                    <div class="monitor-meta">Aun no hay operadores reportando GPS desde el portal.</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Programaciones para monitoreo</h2>
+    <p>Selecciona el viaje programado y alimenta su ruta. Si ya tiene ruta, puedes editarla, agregar paradas o enviar el link al operador asignado.</p>
+
+    <h3>Reparto</h3>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ruta</th>
+                    <th>Viaje</th>
+                    <th>Detalle</th>
+                    <th>Operador</th>
+                    <th>Unidad</th>
+                    <th>Estado</th>
+                    <th>Paradas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in programaciones_reparto %}
+                    <tr>
+                        <td>{% if fila.ruta %}{{ fila.ruta.nombre|default:"Ruta autorizada" }}{% else %}Sin ruta{% endif %}</td>
+                        <td>{{ fila.viaje }}</td>
+                        <td>{{ fila.detalle }}</td>
+                        <td>{{ fila.operador|default:"" }}</td>
+                        <td>{{ fila.unidad|default:"" }}</td>
+                        <td>{{ fila.estado }}</td>
+                        <td>{% if fila.ruta %}{{ fila.ruta.paradas.count }}{% else %}0{% endif %}</td>
+                        <td>
+                            {% if fila.ruta %}
+                                <a href="{% url 'monitoreo_ruta_editar' fila.ruta.pk %}">Editar</a><br>
+                                <a href="{% url 'monitoreo_parada_nueva' fila.ruta.pk %}">Agregar parada</a><br>
+                                <a href="{% url 'monitoreo_enviar_ruta' fila.ruta.pk %}">Enviar ruta al operador</a>
+                            {% else %}
+                                <a href="{% url 'monitoreo_ruta_programacion' fila.tipo fila.programacion.pk %}">Configurar ruta</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">Sin programaciones de reparto activas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Recolecta</h3>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ruta</th>
+                    <th>Viaje</th>
+                    <th>Detalle</th>
+                    <th>Operador</th>
+                    <th>Unidad</th>
+                    <th>Estado</th>
+                    <th>Paradas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in programaciones_recolecta %}
+                    <tr>
+                        <td>{% if fila.ruta %}{{ fila.ruta.nombre|default:"Ruta autorizada" }}{% else %}Sin ruta{% endif %}</td>
+                        <td>{{ fila.viaje }}</td>
+                        <td>{{ fila.detalle }}</td>
+                        <td>{{ fila.operador|default:"" }}</td>
+                        <td>{{ fila.unidad|default:"" }}</td>
+                        <td>{{ fila.estado }}</td>
+                        <td>{% if fila.ruta %}{{ fila.ruta.paradas.count }}{% else %}0{% endif %}</td>
+                        <td>
+                            {% if fila.ruta %}
+                                <a href="{% url 'monitoreo_ruta_editar' fila.ruta.pk %}">Editar</a><br>
+                                <a href="{% url 'monitoreo_parada_nueva' fila.ruta.pk %}">Agregar parada</a><br>
+                                <a href="{% url 'monitoreo_enviar_ruta' fila.ruta.pk %}">Enviar ruta al operador</a>
+                            {% else %}
+                                <a href="{% url 'monitoreo_ruta_programacion' fila.tipo fila.programacion.pk %}">Configurar ruta</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">Sin programaciones de recolecta activas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Huamantla</h3>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ruta</th>
+                    <th>Viaje</th>
+                    <th>Detalle</th>
+                    <th>Operador</th>
+                    <th>Unidad</th>
+                    <th>Estado</th>
+                    <th>Paradas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in programaciones_huamantla %}
+                    <tr>
+                        <td>{% if fila.ruta %}{{ fila.ruta.nombre|default:"Ruta autorizada" }}{% else %}Sin ruta{% endif %}</td>
+                        <td>{{ fila.viaje }}</td>
+                        <td>{{ fila.detalle }}</td>
+                        <td>{{ fila.operador|default:"" }}</td>
+                        <td>{{ fila.unidad|default:"" }}</td>
+                        <td>{{ fila.estado }}</td>
+                        <td>{% if fila.ruta %}{{ fila.ruta.paradas.count }}{% else %}0{% endif %}</td>
+                        <td>
+                            {% if fila.ruta %}
+                                <a href="{% url 'monitoreo_ruta_editar' fila.ruta.pk %}">Editar</a><br>
+                                <a href="{% url 'monitoreo_parada_nueva' fila.ruta.pk %}">Agregar parada</a><br>
+                                <a href="{% url 'monitoreo_enviar_ruta' fila.ruta.pk %}">Enviar ruta al operador</a>
+                            {% else %}
+                                <a href="{% url 'monitoreo_ruta_programacion' fila.tipo fila.programacion.pk %}">Configurar ruta</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">Sin programaciones de Huamantla activas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Eventos recientes</h2>
+    <div class="monitor-list" style="max-height: 420px;">
+        {% for evento in eventos %}
+            <div class="monitor-item {% if evento.tipo_evento == 'Detencion no autorizada' %}event-danger{% elif evento.tipo_evento == 'Llegada a cliente' or evento.tipo_evento == 'Inicio de viaje' %}event-ok{% else %}event-info{% endif %}">
+                <strong>{{ evento.tipo_evento }}</strong>
+                <div class="monitor-meta">
+                    {{ evento.fecha_creacion }}<br>
+                    Operador: {{ evento.operador|default:"" }}<br>
+                    Ruta: {{ evento.ruta|default:"" }}<br>
+                    {% if evento.latitud and evento.longitud %}
+                        GPS: <a href="https://www.google.com/maps?q={{ evento.latitud }},{{ evento.longitud }}" target="_blank" rel="noopener">Abrir punto</a><br>
+                    {% endif %}
+                    {{ evento.mensaje }}
+                </div>
+            </div>
+        {% empty %}
+            <div class="monitor-item">
+                <strong>Sin eventos</strong>
+                <div class="monitor-meta">Cuando el GPS detecte detenciones o Monitoreo envie rutas, apareceran aqui.</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    (function () {
+        var ubicaciones = {{ ubicaciones_json|safe }};
+        var eventos = {{ eventos_json|safe }};
+        var contenedor = document.getElementById('mapa-monitoreo');
+        if (!ubicaciones.length && !eventos.length) {
+            contenedor.innerHTML = '<div class="map-empty">Sin ubicaciones para mostrar.</div>';
+            return;
+        }
+        if (!window.L) {
+            contenedor.innerHTML = '<div class="map-empty">No se pudo cargar el mapa. Usa los enlaces de Google Maps.</div>';
+            return;
+        }
+        contenedor.innerHTML = '';
+        var mapa = L.map('mapa-monitoreo');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(mapa);
+        var bounds = [];
+        var puntosPorRuta = {};
+        function colorEvento(tipo) {
+            if (tipo === 'Detencion no autorizada') return '#dc001b';
+            if (tipo === 'Detencion operador') return '#f59e0b';
+            if (tipo === 'Parada autorizada') return '#16a34a';
+            if (tipo === 'Llegada a cliente' || tipo === 'Inicio de viaje' || tipo === 'Salida de cliente') return '#0f9f6e';
+            return '#0c5ce8';
+        }
+        eventos.slice().reverse().forEach(function (item) {
+            var punto = [item.latitud, item.longitud];
+            bounds.push(punto);
+            var llave = item.ruta || item.operador || 'sin-ruta';
+            if (!puntosPorRuta[llave]) puntosPorRuta[llave] = [];
+            puntosPorRuta[llave].push(punto);
+            L.circleMarker(punto, {
+                radius: item.tipo === 'Ubicacion' ? 5 : 8,
+                color: colorEvento(item.tipo),
+                fillColor: colorEvento(item.tipo),
+                fillOpacity: 0.85,
+                weight: 2
+            }).addTo(mapa).bindPopup(
+                '<strong>' + item.tipo + '</strong><br>' +
+                (item.operador || '') + '<br>' +
+                item.fecha + '<br>' +
+                (item.mensaje || '')
+            );
+        });
+        Object.keys(puntosPorRuta).forEach(function (llave) {
+            if (puntosPorRuta[llave].length > 1) {
+                L.polyline(puntosPorRuta[llave], { color: '#0c5ce8', weight: 3, opacity: 0.55 }).addTo(mapa);
+            }
+        });
+        ubicaciones.forEach(function (item) {
+            var punto = [item.latitud, item.longitud];
+            bounds.push(punto);
+            L.marker(punto).addTo(mapa).bindPopup(
+                '<strong>' + item.operador + '</strong><br>' +
+                'Unidad: ' + (item.unidad || 'Sin viaje activo') + '<br>' +
+                'Ruta: ' + (item.ruta || 'Sin ruta') + '<br>' +
+                '<a href="' + item.maps_url + '" target="_blank" rel="noopener">Abrir posicion</a>'
+            );
+        });
+        mapa.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+    })();
+</script>
+{% endblock %}

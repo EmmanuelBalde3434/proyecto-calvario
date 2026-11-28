@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Detalle Vigilancia</h1>
+
+{% include 'core/programacion_unidades/resumen.html' %}
+
+<section class="panel">
+    <h2>Vigilancia</h2>
+    <p><strong>Salida confirmada:</strong> {% if registro and registro.salida_confirmada %}Sí{% else %}No{% endif %}</p>
+    <p><strong>Fecha salida:</strong> {% if registro and registro.fecha_salida %}{{ registro.fecha_salida }}{% endif %}</p>
+    <p><strong>Regreso confirmado:</strong> {% if registro and registro.regreso_confirmado %}Sí{% else %}No{% endif %}</p>
+    <p><strong>Fecha regreso:</strong> {% if registro and registro.fecha_regreso %}{{ registro.fecha_regreso }}{% endif %}</p>
+    <p><strong>Observaciones salida:</strong> {% if registro %}{{ registro.observaciones_salida }}{% endif %}</p>
+    <p><strong>Observaciones regreso:</strong> {% if registro %}{{ registro.observaciones_regreso }}{% endif %}</p>
+</section>
+
+<section class="panel">
+    <h2>Confirmación del operador</h2>
+    {% if autorizado_salida %}
+        <p><strong>Autorizado para salida:</strong> Sí</p>
+    {% else %}
+        <p><strong>Autorizado para salida:</strong> No</p>
+        <p><strong>Motivo:</strong> {{ motivo_bloqueo_salida }}</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Documentacion fiscal</h2>
+    <p><strong>Carta Porte:</strong> <span class="status-{{ estado_documental.color }}">{{ estado_documental.carta_estado }}</span></p>
+    <p><strong>Factura:</strong> <span class="status-{{ estado_documental.color }}">{{ estado_documental.factura_estado }}</span></p>
+    <p><strong>Autorizado documentalmente:</strong> {% if estado_documental.autorizado %}Si{% else %}No{% endif %}</p>
+    {% if estado_documental.carta %}
+        <p><a href="{% url 'carta_porte_detalle' estado_documental.carta.pk %}">Ver Carta Porte</a></p>
+    {% else %}
+        <p><a href="{% url 'carta_porte_desde_viaje' programacion.pk %}">Crear Carta Porte</a></p>
+    {% endif %}
+    {% if estado_documental.factura %}
+        <p><a href="{% url 'facturacion_detalle' estado_documental.factura.pk %}">Ver factura</a></p>
+    {% else %}
+        <p><a href="{% url 'facturacion_desde_viaje' programacion.pk %}">Crear factura</a></p>
+    {% endif %}
+    {% if estado_documental.faltantes %}
+        <p><strong>Faltantes:</strong></p>
+        <ul>
+            {% for faltante in estado_documental.faltantes %}<li>{{ faltante }}</li>{% endfor %}
+        </ul>
+        {% if perms.core.can_autorizar_salida_sin_documentos %}
+            <p><a class="button" href="{% url 'vigilancia_autorizar_salida_documental' programacion.pk %}">Autorizar salida excepcional</a></p>
+        {% endif %}
+    {% endif %}
+</section>
+
+{% if puede_confirmar %}
+    <p>
+        {% if autorizado_salida %}
+            <a class="button" href="{% url 'vigilancia_salida' programacion.pk %}">Confirmar salida</a>
+        {% else %}
+            <span class="button" style="background:#9ca3af;">Salida bloqueada</span>
+        {% endif %}
+        <a class="button" href="{% url 'vigilancia_regreso' programacion.pk %}">Confirmar regreso</a>
+    </p>
+{% endif %}
+<p><a class="button" href="{% url 'vigilancia_lista' %}">Volver</a></p>
+{% endblock %}

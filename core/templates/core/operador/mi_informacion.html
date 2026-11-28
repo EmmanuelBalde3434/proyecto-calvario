@@ -1,0 +1,29 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Mi informacion</h2>
+    <p><strong>Nombre:</strong> {{ operador.nombre }}</p>
+    <p><strong>Usuario:</strong> {{ operador.usuario }}</p>
+    {% if operador.documentos_pendientes_revision %}
+        <p class="status status-pendiente">Pendiente de revision por Admin</p>
+    {% elif operador.revisado_por_admin %}
+        <p class="status status-aceptado">Revisado por Admin</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar mi informacion</button>
+    </form>
+</div>
+
+{% if operador.foto_reconocimiento %}
+    <div class="card">
+        <h3>Foto actual</h3>
+        <p><a href="{{ operador.foto_reconocimiento.url }}" target="_blank" rel="noopener">Ver foto de reconocimiento</a></p>
+    </div>
+{% endif %}
+{% endblock %}

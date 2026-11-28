@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Ventas</h1>
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'ventas_nueva' %}">Nueva venta</a>
+        <a class="button" href="{% url 'ventas_importar' %}">Importar Excel</a>
+    {% endif %}
+    <a class="button" href="{% url 'ventas_exportar' %}">Exportar Excel</a>
+</p>
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Prioridad</th>
+            <th>Destino</th>
+            <th>Cliente</th>
+            <th>Cajas</th>
+            <th>Tipo producto</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for venta in ventas %}
+            <tr>
+                <td>{{ venta.fecha }}</td>
+                <td>{{ venta.prioridad }}</td>
+                <td>{{ venta.destino }}</td>
+                <td>{{ venta.cliente }}</td>
+                <td>{{ venta.numero_cajas }}</td>
+                <td>{{ venta.tipo_producto }}</td>
+                <td><a href="{% url 'ventas_detalle' venta.pk %}">Ver</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">No hay ventas capturadas.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

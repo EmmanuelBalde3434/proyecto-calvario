@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Notas de Credito</h1>
+<p>
+    <a class="button" href="{% url 'cobranza_nota_credito_nueva' %}">Agregar</a>
+    <a class="button" href="{% url 'cobranza_lista' %}">Cobranza</a>
+</p>
+<section class="panel">
+    <table>
+        <thead><tr><th>Folio</th><th>Factura</th><th>Cliente</th><th>Fecha</th><th>Importe</th><th>Estatus</th><th>UUID</th></tr></thead>
+        <tbody>
+            {% for nota in notas %}
+                <tr>
+                    <td>{{ nota.folio|default:nota.pk }}</td>
+                    <td>{{ nota.factura }}</td>
+                    <td>{{ nota.cliente }}</td>
+                    <td>{{ nota.fecha }}</td>
+                    <td>{{ nota.importe }}</td>
+                    <td>{{ nota.estado }}</td>
+                    <td>{{ nota.uuid }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Sin notas de credito.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

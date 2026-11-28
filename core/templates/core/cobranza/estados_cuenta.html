@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Envio Estados de Cuenta</h1>
+<p>
+    <a class="button" href="{% url 'cobranza_estado_cuenta_nuevo' %}">Agregar</a>
+    <a class="button" href="{% url 'cobranza_lista' %}">Cobranza</a>
+</p>
+<section class="panel">
+    <table>
+        <thead><tr><th>Cliente</th><th>Desde</th><th>Hasta</th><th>Correo</th><th>Estatus</th><th>Archivo</th><th>Observaciones</th></tr></thead>
+        <tbody>
+            {% for envio in envios %}
+                <tr>
+                    <td>{{ envio.cliente }}</td>
+                    <td>{{ envio.desde }}</td>
+                    <td>{{ envio.hasta }}</td>
+                    <td>{{ envio.correo_destino }}</td>
+                    <td>{{ envio.estado }}</td>
+                    <td>{% if envio.archivo %}<a href="{{ envio.archivo.url }}">Abrir</a>{% endif %}</td>
+                    <td>{{ envio.observaciones }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Sin estados de cuenta registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

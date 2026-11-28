@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="wide-panel">
+    <h1>Usuarios y permisos</h1>
+    <p>Catálogo de usuarios, grupos y permisos. La edición completa usa el panel Admin para respetar la seguridad de Django.</p>
+
+    <p>
+        <a class="button" href="/admin/auth/user/add/">Agregar usuario</a>
+        <a class="button" href="/admin/auth/user/">Modificar usuarios</a>
+        <a class="button" href="/admin/auth/group/">Derechos / grupos</a>
+        <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+    </p>
+
+    <h2>Catálogo de usuarios</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Tipo usuario</th>
+                <th>Activo</th>
+                <th>Grupos</th>
+                <th>Último inicio de sesión</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in usuarios %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.get_full_name|default:user.email }}</td>
+                    <td>{% if user.is_superuser %}Administrador{% elif user.is_staff %}Staff{% else %}Usuario{% endif %}</td>
+                    <td>{% if user.is_active %}Sí{% else %}No{% endif %}</td>
+                    <td>{% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+                    <td>{{ user.last_login|default:"-" }}</td>
+                    <td><a href="/admin/auth/user/{{ user.pk }}/change/">Modificar</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Sin usuarios.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Derechos por grupo</h2>
+    <table>
+        <thead><tr><th>Grupo</th><th>Permisos</th><th>Acción</th></tr></thead>
+        <tbody>
+            {% for group in grupos %}
+                <tr>
+                    <td>{{ group.name }}</td>
+                    <td>
+                        {% for permiso in group.permissions.all|slice:":12" %}
+                            {{ permiso.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            Sin permisos directos.
+                        {% endfor %}
+                    </td>
+                    <td><a href="/admin/auth/group/{{ group.pk }}/change/">Modificar derechos</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">Sin grupos configurados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

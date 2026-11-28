@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <p><strong>Viaje:</strong> {{ programacion }}</p>
+    <p><strong>Liquidacion:</strong> {{ liquidacion.estado_liquidacion }} | Saldo: {{ liquidacion.saldo_pendiente }}</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'gastos_liquidaciones_detalle' programacion.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

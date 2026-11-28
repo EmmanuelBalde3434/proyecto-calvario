@@ -1,0 +1,219 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card profile-card">
+    <div class="profile-head">
+        <div class="avatar">
+            {% if operador.foto_reconocimiento %}
+                <img src="{{ operador.foto_reconocimiento.url }}" alt="Foto operador">
+            {% else %}
+                {{ operador.nombre|slice:":1" }}
+            {% endif %}
+        </div>
+        <div>
+            <h2>{{ operador.nombre }}</h2>
+            <p class="muted">
+                {{ operador.apodo_1028|default:"Sin apodo / 10-28" }} ·
+                Usuario: {{ operador.usuario.username|default:"Sin usuario" }}
+            </p>
+        </div>
+    </div>
+    <div class="data-grid" style="margin-top: 14px;">
+        <div class="data-row"><strong>Telefono</strong><span>{{ operador.telefono|default:"Sin telefono" }}</span></div>
+        <div class="data-row"><strong>Edad</strong><span>{{ operador.edad|default:"Sin fecha de nacimiento" }}</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Resumen rapido</h2>
+    <div class="stats">
+        <div class="stat">
+            <strong>{% if viaje_actual %}1{% else %}0{% endif %}</strong>
+            <span>Viaje pendiente</span>
+        </div>
+        <div class="stat">
+            <strong>{{ viajes_realizados }}</strong>
+            <span>Viajes realizados</span>
+        </div>
+        <div class="stat">
+            <strong>{% if checklist_actual %}{{ checklist_actual.estado_checklist }}{% else %}Pendiente{% endif %}</strong>
+            <span>Checklist</span>
+        </div>
+        <div class="stat">
+            <strong>{{ liquidaciones_pendientes }}</strong>
+            <span>Liquidaciones pendientes</span>
+        </div>
+    </div>
+</div>
+
+{% if alertas_pronostico %}
+<div class="card">
+    <h2>Alertas de unidad</h2>
+    <p class="muted">Mensajes enviados por Programacion para tu unidad.</p>
+    {% for alerta in alertas_pronostico %}
+        <div class="data-row">
+            <strong>{{ alerta.tipo_alerta }}</strong>
+            <span>
+                Unidad: {{ alerta.unidad }}<br>
+                {{ alerta.mensaje }}
+                {% if alerta.fecha_limite %}<br>Fecha limite: {{ alerta.fecha_limite }}{% endif %}
+                {% if alerta.km_reportado %}<br>KM reportado: {{ alerta.km_reportado }}{% endif %}
+            </span>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if documentos_diesel_pendientes %}
+<div class="card">
+    <h2>Documentos Estacion Diesel</h2>
+    <p class="muted">Confirma el circuito de documentos reportado por Estacion Diesel.</p>
+    {% for carga in documentos_diesel_pendientes %}
+        <div class="data-row">
+            <strong>{{ carga.unidad }}</strong>
+            <span>
+                Destino: {{ carga.destino }}<br>
+                Estado: {{ carga.estado_documentos_operador }}<br>
+                {% if carga.documentos_unidad %}Documentos unidad / torton: {{ carga.unidad }}<br>{% endif %}
+                {% if carga.documentos_remolque_1 %}Remolque 1: {{ carga.documentos_remolque_1 }}<br>{% endif %}
+                {% if carga.documentos_remolque_2 %}Remolque 2: {{ carga.documentos_remolque_2 }}<br>{% endif %}
+                {% if carga.documentos_dolly %}Dolly: {{ carga.documentos_dolly }}<br>{% endif %}
+            </span>
+        </div>
+        <div class="actions">
+            {% if carga.estado_documentos_operador == 'Pendiente' %}
+                <form method="post" action="{% url 'operador_diesel_documentos_aceptar' carga.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="success" type="submit">Acepto documentos</button>
+                </form>
+            {% endif %}
+            <form method="post" action="{% url 'operador_diesel_documentos_devolver' carga.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button class="secondary" type="submit">Regrese documentos a Estacion Diesel</button>
+            </form>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if recolecta_actual %}
+<div class="card">
+    <h2>Tienes una recolecta pendiente</h2>
+    <p class="muted">Revisa la informacion, confirma y realiza checklist antes de salida.</p>
+    <p><strong>Fecha:</strong> {{ recolecta_actual.fecha_programacion }}</p>
+    <p><strong>Seccion:</strong> {{ recolecta_actual.seccion }}</p>
+    <p><strong>Unidad:</strong> {{ recolecta_actual.unidad }}</p>
+    <p><strong>Remolque:</strong> {{ recolecta_actual.remolque }}</p>
+    <p><strong>Dolly:</strong> {{ recolecta_actual.dolly|default:"" }}</p>
+    <p><strong>Que lleva:</strong> {{ recolecta_actual.carga_para_granja }}</p>
+    <p><strong>Estado:</strong> {{ recolecta_actual.estado_operativo }}</p>
+    <div class="actions">
+        <a class="button" href="{% url 'operador_recolecta_detalle' recolecta_actual.pk %}">Ver recolecta</a>
+    </div>
+</div>
+{% endif %}
+
+{% if huamantla_actual %}
+<div class="card">
+    <h2>Tienes una programacion Huamantla pendiente</h2>
+    <p class="muted">Revisa la informacion, confirma y realiza checklist antes de salida.</p>
+    <p><strong>Fecha:</strong> {{ huamantla_actual.fecha_programacion }}</p>
+    <p><strong>Operacion:</strong> {{ huamantla_actual.tipo_operacion }}</p>
+    <p><strong>Tipo viaje:</strong> {{ huamantla_actual.tipo_viaje }}</p>
+    <p><strong>Destino:</strong> {{ huamantla_actual.destino|default:"" }}</p>
+    <p><strong>Unidad:</strong> {{ huamantla_actual.unidad }}</p>
+    <p><strong>Tolva / remolque 1:</strong> {{ huamantla_actual.remolque_1 }}</p>
+    <p><strong>Tolva / remolque 2:</strong> {{ huamantla_actual.remolque_2|default:"" }}</p>
+    <p><strong>Dolly:</strong> {{ huamantla_actual.dolly|default:"" }}</p>
+    <p><strong>Carga salida:</strong> {{ huamantla_actual.carga_salida }}</p>
+    <p><strong>Carga retorno:</strong> {{ huamantla_actual.carga_retorno }}</p>
+    <p><strong>Estado:</strong> {{ huamantla_actual.estado_operativo }}</p>
+    <div class="actions">
+        <a class="button" href="{% url 'operador_huamantla_detalle' huamantla_actual.pk %}">Ver Huamantla</a>
+    </div>
+</div>
+{% endif %}
+
+{% if viaje_actual %}
+{% if ruta_monitoreo and ruta_monitoreo.activa %}
+<div class="card">
+    <h2>Ruta de Monitoreo</h2>
+    <p class="muted">Sigue esta ruta durante tu viaje. Si necesitas detenerte fuera de una parada autorizada, avisa a Monitoreo.</p>
+    <div class="data-row">
+        <strong>{{ ruta_monitoreo.nombre|default:"Ruta autorizada" }}</strong>
+        <span>
+            {% if ruta_monitoreo.instrucciones %}{{ ruta_monitoreo.instrucciones }}<br>{% endif %}
+            Paradas autorizadas: {{ ruta_monitoreo.paradas.count }}<br>
+            Tiempo maximo detenido fuera de parada: {{ ruta_monitoreo.max_detencion_no_autorizada_min }} min
+        </span>
+    </div>
+    <div class="actions">
+        {% if ruta_monitoreo.url_google_maps %}
+            <a class="button success" href="{{ ruta_monitoreo.url_google_maps }}" target="_blank" rel="noopener">Abrir guia en Google Maps</a>
+        {% endif %}
+        <a class="button light" href="{% url 'operador_viaje_bitacora' viaje_actual.pk %}">Ver bitacora</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Tienes un viaje pendiente</h2>
+    <p class="muted">Revisa la informacion y confirma si aceptas el viaje.</p>
+    <p><strong>Fecha:</strong> {{ viaje_actual.fecha_programacion }}</p>
+    <p><strong>Cliente:</strong> {{ venta.cliente|default:"Sin cliente" }}</p>
+    <p><strong>Destino:</strong> {{ venta.destino|default:"Sin destino" }}</p>
+    <p><strong>Cajas:</strong> {{ venta.numero_cajas|default:"" }}</p>
+    <p><strong>Piezas:</strong> {{ venta.piezas|default:"" }}</p>
+    <p><strong>Peso:</strong> {{ venta.peso|default:"" }}</p>
+    <p><strong>Producto:</strong> {{ venta.tipo_producto|default:"" }}</p>
+    <p><strong>Unidad:</strong> {{ viaje_actual.unidad }}</p>
+    <p><strong>Remolque 1:</strong> {{ programacion_remolque.remolque_1|default:programacion_remolque.remolque }}</p>
+    <p><strong>Remolque 2:</strong> {{ programacion_remolque.remolque_2|default:"" }}</p>
+    <p><strong>Dolly:</strong> {{ viaje_actual.dolly|default:"" }}</p>
+    <p><strong>Tipo viaje:</strong> {{ viaje_actual.tipo_viaje }}</p>
+    <p><strong>Estado:</strong> {{ viaje_actual.estado }}</p>
+    {% if aviso_actual %}
+        <p><strong>Codigo:</strong> {{ aviso_visual.codigo_texto }}</p>
+        <p><strong>Respuesta:</strong> {{ aviso_visual.respuesta_texto }}</p>
+    {% else %}
+        <p class="muted">Todavia no se ha generado aviso para este viaje.</p>
+    {% endif %}
+    <div class="actions">
+        {% if aviso_actual and not aviso_actual.codigo_verificado and aviso_actual.respuesta_operador != 'Rechazado' %}
+            <a class="button" href="{% url 'operador_viaje_verificar' viaje_actual.pk %}">Validar codigo</a>
+        {% endif %}
+        {% if aviso_actual and aviso_actual.codigo_verificado and aviso_actual.respuesta_operador != 'Aceptado' %}
+            <a class="button success" href="{% url 'operador_viaje_aceptar' viaje_actual.pk %}">Continuar y aceptar viaje</a>
+            <a class="button danger" href="{% url 'operador_viaje_rechazar' viaje_actual.pk %}">No acepto el viaje</a>
+        {% endif %}
+        {% if aviso_actual and aviso_actual.respuesta_operador == 'Aceptado' %}
+            {% if not checklist_actual or checklist_actual.estado_checklist == 'Pendiente' %}
+                <a class="button success" href="{% url 'operador_viaje_checklist' viaje_actual.pk %}">Continuar al checklist de la unidad</a>
+            {% elif checklist_actual.estado_checklist == 'Rechazado' %}
+                <a class="button danger" href="{% url 'operador_viaje_checklist' viaje_actual.pk %}">Checklist con punto critico, revisar</a>
+            {% else %}
+                <a class="button success" href="{% url 'operador_viaje_bitacora_nuevo' viaje_actual.pk 'iniciar' %}">Iniciar viaje</a>
+                <a class="button secondary" href="{% url 'operador_viaje_bitacora' viaje_actual.pk %}">Seguimiento / bitacora</a>
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' viaje_actual.pk 'parada' %}">Detencion / motivo</a>
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' viaje_actual.pk 'cliente' %}">Llegada con cliente</a>
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' viaje_actual.pk 'salida_cliente' %}">Salida de cliente</a>
+                <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' viaje_actual.pk 'evaluacion' %}">Evaluacion de servicio</a>
+                <a class="button warning" href="{% url 'operador_viaje_gasto_nuevo' viaje_actual.pk %}">Registrar gasto</a>
+            {% endif %}
+        {% endif %}
+        <a class="button light" href="{% url 'operador_viaje_detalle' viaje_actual.pk %}">Ver detalle completo</a>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <h2>Sin viaje pendiente</h2>
+    <p class="muted">Cuando Programacion te asigne un viaje, aparecera aqui.</p>
+</div>
+{% endif %}
+
+<div class="card actions">
+    <a class="button" href="{% url 'operador_mis_viajes' %}">Mis viajes</a>
+    <a class="button light" href="{% url 'operador_mi_informacion' %}">Mi perfil</a>
+    <a class="button secondary" href="{% url 'operador_cambiar_contrasena' %}">Cambiar contrasena</a>
+</div>
+{% endblock %}

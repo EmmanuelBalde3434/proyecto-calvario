@@ -1,0 +1,71 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="wide-panel">
+    <h1>Memos, avisos y/o notificaciones</h1>
+    <p>Comunicados internos con destinatarios, archivo adjunto y confirmación de atención.</p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h2>{% if memo %}Modificar memo{% else %}Agregar memo, aviso y/o notificación{% endif %}</h2>
+        <div class="form-grid">
+            {% for field in form %}
+                <label>
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}
+                </label>
+            {% endfor %}
+        </div>
+        <p>
+            <button type="submit">Aceptar</button>
+            <a class="button" href="{% url 'memos_lista' %}">Nuevo</a>
+            <a class="button" href="{% url 'dashboard' %}">Cancelar</a>
+        </p>
+    </form>
+
+    <h2>Memos activos</h2>
+    <table>
+        <thead><tr><th>Fecha hora</th><th>Descripción</th><th>Activa</th><th>Archivo</th><th>Creado por</th><th>Acción</th></tr></thead>
+        <tbody>
+            {% for item in memos %}
+                <tr>
+                    <td>{{ item.fecha_inicio }} {% if item.hora_inicio %}{{ item.hora_inicio }}{% endif %}</td>
+                    <td>{{ item.descripcion|linebreaksbr }}</td>
+                    <td>{% if item.activa %}Sí{% else %}No{% endif %}</td>
+                    <td>{% if item.archivo %}<a href="{{ item.archivo.url }}">Abrir</a>{% else %}-{% endif %}</td>
+                    <td>{{ item.creado_por|default:"-" }}</td>
+                    <td>
+                        <a href="?editar={{ item.pk }}">Modificar</a>
+                        <form method="post" action="{% url 'memo_atender' item.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button type="submit">Atendido</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Sin memos registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Atención</h2>
+    <table>
+        <thead><tr><th>Atendido</th><th>Fecha hora</th><th>Usuario</th><th>Comentarios</th></tr></thead>
+        <tbody>
+            {% for item in memos %}
+                {% for atencion in item.atenciones.all %}
+                    <tr>
+                        <td>Sí</td>
+                        <td>{{ atencion.fecha_atencion }}</td>
+                        <td>{{ atencion.usuario }}</td>
+                        <td>{{ atencion.comentarios }}</td>
+                    </tr>
+                {% endfor %}
+            {% empty %}
+                <tr><td colspan="4">Sin atenciones registradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Liquidacion de viaje</h1>
+
+<p>
+    <a class="button" href="{% url 'gastos_liquidaciones_lista' %}">Gastos y Liquidaciones</a>
+    <a class="button" href="{% url 'gastos_liquidaciones_exportar' %}">Exportar Excel</a>
+</p>
+
+{% with pr=programacion.programacion_remolque|default:programacion.programacion_remolque_1 reg=programacion.registro_vigilancia_seguro %}
+<section class="panel">
+    <h2>Informacion del viaje</h2>
+    {% if pr and pr.venta %}
+        <p><strong>Fecha:</strong> {{ pr.venta.fecha }}</p>
+        <p><strong>Cliente:</strong> {{ pr.venta.cliente }}</p>
+        <p><strong>Destino:</strong> {{ pr.venta.destino }}</p>
+        <p><strong>Cajas:</strong> {{ pr.venta.numero_cajas }}</p>
+        <p><strong>Piezas:</strong> {{ pr.venta.piezas }}</p>
+        <p><strong>Peso:</strong> {{ pr.venta.peso }}</p>
+        <p><strong>Tipo producto:</strong> {{ pr.venta.tipo_producto }}</p>
+        <p><strong>Descripcion producto:</strong> {{ pr.venta.descripcion_producto }}</p>
+        <p><strong>Observaciones venta:</strong> {{ pr.venta.comentarios }}</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Remolques / Almacen</h2>
+    {% if pr %}
+        <p><strong>Remolque 1:</strong> {% if pr.remolque_1 %}{{ pr.remolque_1 }}{% else %}{{ pr.remolque }}{% endif %}</p>
+        <p><strong>Remolque 2:</strong> {{ pr.remolque_2|default:'Sin segundo remolque' }}</p>
+        <p><strong>Remision:</strong> {{ pr.numero_remision }}</p>
+        <p><strong>Pedido:</strong> {{ pr.numero_pedido }}</p>
+        <p><strong>Guia:</strong> {{ pr.numero_guia }}</p>
+        <p><strong>Vale salida:</strong> {{ pr.numero_vale_salida }}</p>
+        <p><strong>Observaciones almacen:</strong> {{ pr.observaciones_almacen }}</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Programacion y Vigilancia</h2>
+    <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+    <p><strong>Dolly:</strong> {{ programacion.dolly|default:'Sin dolly' }}</p>
+    <p><strong>Operador:</strong> {{ programacion.operador|default:'Sin operador' }}</p>
+    <p><strong>Tipo viaje:</strong> {{ programacion.tipo_viaje }}</p>
+    <p><strong>Vale cena:</strong> {{ programacion.numero_vale_cena }}</p>
+    <p><strong>Estado operativo:</strong> {{ programacion.estado }}</p>
+    <p><strong>Observaciones programacion:</strong> {{ programacion.observaciones_programacion }}</p>
+    <p><strong>Salida confirmada:</strong> {% if reg and reg.salida_confirmada %}Si{% else %}No{% endif %}</p>
+    <p><strong>Fecha salida:</strong> {% if reg %}{{ reg.fecha_salida }}{% endif %}</p>
+    <p><strong>Regreso confirmado:</strong> {% if reg and reg.regreso_confirmado %}Si{% else %}No{% endif %}</p>
+    <p><strong>Fecha regreso:</strong> {% if reg %}{{ reg.fecha_regreso }}{% endif %}</p>
+    <p><strong>Regreso unidad:</strong> {% if reg and reg.regreso_unidad %}Si{% else %}No{% endif %}</p>
+    <p><strong>Regreso remolque 1:</strong> {% if reg and reg.regreso_remolque_1 %}Si{% else %}No{% endif %}</p>
+    <p><strong>Regreso remolque 2:</strong> {% if reg and reg.regreso_remolque_2 %}Si{% else %}No{% endif %}</p>
+    <p><strong>Regreso dolly:</strong> {% if reg and reg.regreso_dolly %}Si{% else %}No{% endif %}</p>
+    <p><strong>Regreso operador:</strong> {% if reg and reg.regreso_operador %}Si{% else %}No{% endif %}</p>
+    <p><strong>Devolucion:</strong> {% if reg and reg.trae_devolucion %}{{ reg.descripcion_devolucion }}{% else %}No{% endif %}</p>
+    <p><strong>Producto regreso:</strong> {% if reg and reg.trae_producto_regreso %}{{ reg.descripcion_producto_regreso }}{% else %}No{% endif %}</p>
+    <p><strong>Observaciones salida:</strong> {% if reg %}{{ reg.observaciones_salida }}{% endif %}</p>
+    <p><strong>Observaciones regreso:</strong> {% if reg %}{{ reg.observaciones_regreso }}{% endif %}</p>
+</section>
+{% endwith %}
+
+<section class="panel">
+    <h2>Resumen de liquidacion</h2>
+    <p><strong>Estado:</strong> {{ liquidacion.estado_liquidacion }}</p>
+    <p><strong>Color:</strong> <span class="status-{{ liquidacion.color_estado }}">{{ liquidacion.color_estado }}</span></p>
+    <p><strong>Total gastos:</strong> {{ liquidacion.total_gastos }}</p>
+    <p><strong>Total descuentos:</strong> {{ liquidacion.total_descuentos }}</p>
+    <p><strong>Total bonos:</strong> {{ liquidacion.total_bonos }}</p>
+    <p><strong>Anticipo entregado:</strong> {{ liquidacion.anticipo_entregado }}</p>
+    <p><strong>Total comprobado / pagado:</strong> {{ liquidacion.total_comprobado }}</p>
+    <p><strong>Saldo pendiente:</strong> {{ liquidacion.saldo_pendiente }}</p>
+    <p><strong>Cerrado economico:</strong> {% if liquidacion.cerrado_economico %}Si{% else %}No{% endif %}</p>
+    <p><strong>Fecha saldado:</strong> {{ liquidacion.fecha_saldado }}</p>
+    {% if liquidacion.saldo_pendiente > 0 %}
+        <p><strong>Texto:</strong> Viaje cerrado operativo, pendiente de liquidacion.</p>
+    {% elif liquidacion.cerrado_economico %}
+        <p><strong>Texto:</strong> Viaje liquidado.</p>
+    {% elif liquidacion.saldo_pendiente < 0 %}
+        <p><strong>Texto:</strong> Saldo a favor del operador.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Facturacion y Carta Porte</h2>
+    <p><strong>Carta Porte:</strong> {{ programacion.estado_documental.carta_estado }}</p>
+    {% if programacion.estado_documental.carta %}
+        <p><a href="{% url 'carta_porte_detalle' programacion.estado_documental.carta.pk %}">Ver Carta Porte</a></p>
+    {% else %}
+        <p><a href="{% url 'carta_porte_desde_viaje' programacion.pk %}">Crear Carta Porte</a></p>
+    {% endif %}
+    <p><strong>Factura:</strong> {{ programacion.estado_documental.factura_estado }}</p>
+    {% if programacion.estado_documental.factura %}
+        <p><strong>Total facturado:</strong> {{ programacion.estado_documental.factura.total }}</p>
+        <p><strong>Utilidad estimada:</strong> {{ programacion.estado_documental.factura.total|floatformat:2 }} - gastos {{ liquidacion.total_gastos|floatformat:2 }}</p>
+        <p><a href="{% url 'facturacion_detalle' programacion.estado_documental.factura.pk %}">Ver factura</a></p>
+    {% else %}
+        <p><a href="{% url 'facturacion_desde_viaje' programacion.pk %}">Crear factura</a></p>
+    {% endif %}
+</section>
+
+{% if estado_operador %}
+<section class="panel">
+    <h2>Semaforo del operador</h2>
+    <p><strong>Pendientes:</strong> {{ estado_operador.cantidad_pendientes }}</p>
+    <p><strong>Mensaje:</strong> <span class="status-{{ estado_operador.color }}">{{ estado_operador.mensaje }}</span></p>
+    <p><strong>Puede salir:</strong> {% if estado_operador.puede_salir %}Si{% else %}No{% endif %}</p>
+</section>
+{% endif %}
+
+{% if puede_editar %}
+<section class="panel">
+    <h2>Anticipo / comprobado / observaciones</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar datos de liquidacion</button>
+    </form>
+    <p>
+        <a class="button" href="{% url 'gastos_liquidaciones_agregar_gasto' programacion.pk %}">Agregar gasto</a>
+        <a class="button" href="{% url 'gastos_liquidaciones_agregar_descuento' programacion.pk %}">Agregar descuento</a>
+        <a class="button" href="{% url 'gastos_liquidaciones_agregar_bono' programacion.pk %}">Agregar bono</a>
+        <a class="button" href="{% url 'gastos_liquidaciones_saldar' programacion.pk %}">Saldar</a>
+        <a class="button" href="{% url 'gastos_liquidaciones_cerrar' programacion.pk %}">Cerrar</a>
+        <a class="button" href="{% url 'gastos_liquidaciones_reabrir' programacion.pk %}">Reabrir</a>
+    </p>
+</section>
+{% endif %}
+
+<h2 class="section-title">Gastos del viaje</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Concepto</th>
+            <th>Otro</th>
+            <th>Monto</th>
+            <th>Comprobante</th>
+            <th>Estatus</th>
+            <th>Usuario</th>
+            <th>Fecha</th>
+            <th>Observaciones</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for gasto in liquidacion.gastos.all %}
+            <tr>
+                <td>{{ gasto.concepto }}</td>
+                <td>{{ gasto.concepto_otro }}</td>
+                <td>{{ gasto.monto }}</td>
+                <td>{% if gasto.comprobante %}<a href="{{ gasto.comprobante.url }}">Ver</a>{% else %}-{% endif %}</td>
+                <td>{{ gasto.estatus_gasto }}</td>
+                <td>{{ gasto.usuario_creo }}</td>
+                <td>{{ gasto.fecha_creacion }}</td>
+                <td>{{ gasto.observaciones }}</td>
+                <td>{% if puede_editar %}<a href="{% url 'gastos_liquidaciones_editar_gasto' programacion.pk gasto.pk %}">Editar</a>{% endif %}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="9">No hay gastos.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="section-title">Descuentos</h2>
+<table>
+    <thead><tr><th>Concepto</th><th>Monto</th><th>Usuario</th><th>Fecha</th><th>Observaciones</th></tr></thead>
+    <tbody>
+        {% for descuento in liquidacion.descuentos.all %}
+            <tr><td>{{ descuento.concepto }}</td><td>{{ descuento.monto }}</td><td>{{ descuento.usuario_creo }}</td><td>{{ descuento.fecha_creacion }}</td><td>{{ descuento.observaciones }}</td></tr>
+        {% empty %}
+            <tr><td colspan="5">No hay descuentos.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="section-title">Bonos</h2>
+<table>
+    <thead><tr><th>Concepto</th><th>Monto</th><th>Usuario</th><th>Fecha</th><th>Observaciones</th></tr></thead>
+    <tbody>
+        {% for bono in liquidacion.bonos.all %}
+            <tr><td>{{ bono.concepto }}</td><td>{{ bono.monto }}</td><td>{{ bono.usuario_creo }}</td><td>{{ bono.fecha_creacion }}</td><td>{{ bono.observaciones }}</td></tr>
+        {% empty %}
+            <tr><td colspan="5">No hay bonos.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

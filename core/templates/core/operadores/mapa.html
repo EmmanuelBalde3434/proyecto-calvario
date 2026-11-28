@@ -1,0 +1,125 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Mapa operadores</h1>
+<p>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<style>
+    .map-layout {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    }
+    #mapa-operadores {
+        background: #eef3f8;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        min-height: 560px;
+        overflow: hidden;
+    }
+    .operator-list {
+        display: grid;
+        gap: 10px;
+        max-height: 560px;
+        overflow: auto;
+    }
+    .operator-item {
+        background: #fff;
+        border: 1px solid #dbe3ef;
+        border-radius: 8px;
+        padding: 12px;
+    }
+    .operator-item strong {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+    .operator-meta {
+        color: #4b5563;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+    .map-empty {
+        align-items: center;
+        color: #64748b;
+        display: flex;
+        font-weight: bold;
+        height: 560px;
+        justify-content: center;
+        text-align: center;
+    }
+    @media (max-width: 900px) {
+        .map-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<section class="panel">
+    <h2>Ultima ubicacion reportada</h2>
+    <p>Se actualiza cuando el operador abre su portal y acepta compartir ubicacion.</p>
+    <div class="map-layout">
+        <div id="mapa-operadores">
+            <div class="map-empty">Cargando mapa...</div>
+        </div>
+        <div class="operator-list">
+            {% for ubicacion in ubicaciones %}
+                <div class="operator-item">
+                    <strong>{{ ubicacion.operador }}</strong>
+                    <div class="operator-meta">
+                        Unidad: {{ ubicacion.unidad|default:"Sin viaje activo" }}<br>
+                        Destino: {{ ubicacion.destino|default:"" }}<br>
+                        Estado: {{ ubicacion.estado }}<br>
+                        Actualizado: {{ ubicacion.fecha }}<br>
+                        Precision: {{ ubicacion.precision|default:"" }} m<br>
+                        <a href="{{ ubicacion.maps_url }}" target="_blank" rel="noopener">Abrir navegacion</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="operator-item">
+                    <strong>Sin ubicaciones</strong>
+                    <div class="operator-meta">Aun no hay operadores que hayan abierto el portal y aceptado compartir ubicacion.</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    (function () {
+        var ubicaciones = {{ ubicaciones_json|safe }};
+        var contenedor = document.getElementById('mapa-operadores');
+        if (!ubicaciones.length) {
+            contenedor.innerHTML = '<div class="map-empty">Sin ubicaciones para mostrar.</div>';
+            return;
+        }
+        if (!window.L) {
+            contenedor.innerHTML = '<div class="map-empty">No se pudo cargar el mapa. Usa los enlaces de navegacion.</div>';
+            return;
+        }
+        contenedor.innerHTML = '';
+        var mapa = L.map('mapa-operadores');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(mapa);
+        var bounds = [];
+        ubicaciones.forEach(function (item) {
+            var punto = [item.latitud, item.longitud];
+            bounds.push(punto);
+            L.marker(punto).addTo(mapa).bindPopup(
+                '<strong>' + item.operador + '</strong><br>' +
+                'Unidad: ' + (item.unidad || 'Sin viaje activo') + '<br>' +
+                'Destino: ' + (item.destino || '') + '<br>' +
+                'Actualizado: ' + item.fecha + '<br>' +
+                '<a href="' + item.maps_url + '" target="_blank" rel="noopener">Abrir navegacion</a>'
+            );
+        });
+        mapa.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+    })();
+</script>
+{% endblock %}

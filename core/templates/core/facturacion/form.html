@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" name="guardar_factura">Guardar factura</button>
+        <a class="button" href="{% if factura %}{% url 'facturacion_detalle' factura.pk %}{% else %}{% url 'facturacion_lista' %}{% endif %}">Cancelar</a>
+    </form>
+</section>
+
+{% if factura %}
+<section class="panel">
+    <h2>Agregar concepto</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ concepto_form.as_p }}
+        <button type="submit" name="agregar_concepto">Agregar concepto</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

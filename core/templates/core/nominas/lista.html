@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Nominas</h1>
+
+<div class="actions">
+  {% if puede_editar %}
+    <a class="button" href="{% url 'nominas_importar' %}">Importar histórico Excel</a>
+  {% endif %}
+  <a class="button" href="{% url 'nominas_exportar' %}?semana={{ inicio|date:'Y-m-d' }}">Exportar Excel</a>
+  <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</div>
+
+<div class="card">
+  <h2>Semana {{ inicio }} a {{ fin }}</h2>
+  <p>La información se calcula automáticamente desde Histórico de Viajes, Destinos, Operadores y Rendimiento.</p>
+  <form method="get">
+    <label for="semana">Consultar otra semana:</label>
+    <input type="date" id="semana" name="semana" value="{{ inicio|date:'Y-m-d' }}">
+    <button type="submit">Consultar</button>
+  </form>
+</div>
+
+<div class="card table-card">
+  <h2>Nomina por operador</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Operador</th>
+          <th>Viajes realizados</th>
+          <th>Asistencias</th>
+          <th>Costo viajes</th>
+          <th>Pago dia</th>
+          <th>Pago viajes</th>
+          <th>Descuentos rendimiento</th>
+          <th>Premio rendimiento</th>
+          <th>Otros descuentos</th>
+          <th>Bonos</th>
+          <th>Total nomina</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for nomina in nominas %}
+          <tr>
+            <td>{{ nomina.operador }}</td>
+            <td>{{ nomina.total_viajes }}</td>
+            <td>{{ nomina.total_asistencias }}</td>
+            <td>{{ nomina.total_costo_viajes }}</td>
+            <td>{{ nomina.pago_dia }}</td>
+            <td>{{ nomina.pago_viajes }}</td>
+            <td>{{ nomina.descuentos_rendimiento }}</td>
+            <td>{{ nomina.premio_rendimiento }}</td>
+            <td>{{ nomina.otros_descuentos }}</td>
+            <td>{{ nomina.bonos }}</td>
+            <td><strong>{{ nomina.total_nomina }}</strong></td>
+            <td>
+              {% if puede_editar %}
+                <a href="{% url 'nominas_editar' nomina.pk %}">Revisar</a>
+              {% else %}
+                Solo consulta
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="12">No hay nomina generada para esta semana.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="10">Total general</th>
+          <th>{{ total_general }}</th>
+          <th></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}

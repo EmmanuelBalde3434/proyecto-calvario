@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'monitoreo_lista' %}">Cancelar</a>
+    </form>
+</section>
+
+{% if ruta %}
+<section class="panel">
+    <h2>Paradas autorizadas</h2>
+    <p><a class="button" href="{% url 'monitoreo_parada_nueva' ruta.pk %}">Agregar parada</a></p>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Orden</th>
+                    <th>Nombre</th>
+                    <th>Latitud</th>
+                    <th>Longitud</th>
+                    <th>Radio</th>
+                    <th>Tiempo autorizado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for parada in ruta.paradas.all %}
+                    <tr>
+                        <td>{{ parada.orden }}</td>
+                        <td>{{ parada.nombre }}</td>
+                        <td>{{ parada.latitud }}</td>
+                        <td>{{ parada.longitud }}</td>
+                        <td>{{ parada.radio_metros }} m</td>
+                        <td>{{ parada.tiempo_autorizado_min }} min</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">Sin paradas autorizadas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

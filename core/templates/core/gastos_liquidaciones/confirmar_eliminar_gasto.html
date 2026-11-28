@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Eliminar gasto</h1>
+
+<section class="panel">
+    <p>Vas a eliminar este gasto:</p>
+    <p><strong>{{ gasto.concepto }}</strong> - {{ gasto.monto }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Eliminar gasto</button>
+        <a class="button" href="{% url 'gastos_liquidaciones_detalle' programacion_id %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

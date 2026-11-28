@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Disponibilidad</h1>
+
+<p>
+    <a class="button" href="{% url 'disponibilidad_exportar' %}">Exportar Excel</a>
+    <a class="button" href="{% url 'dashboard' %}">Dashboard</a>
+</p>
+
+<div class="dashboard-stats">
+    {% for item in tarjetas %}
+        <a class="stat-card" href="{{ item.url }}" style="text-decoration:none;color:inherit">
+            <span>{{ item.label }}</span>
+            <strong class="status-{{ item.status }}">{{ item.value }}</strong>
+        </a>
+    {% endfor %}
+</div>
+
+<h2 class="section-title">Detalles por recurso</h2>
+<div class="module-grid">
+    <a class="module-card" href="{% url 'disponibilidad_remolques' %}">
+        <h2>Remolques</h2>
+        <p>Thermo, caja seca, plataforma, chico, recortado y grande</p>
+    </a>
+    <a class="module-card" href="{% url 'disponibilidad_unidades' %}">
+        <h2>Unidades</h2>
+        <p>Trailer, Torton, Yiyo y camionetas</p>
+    </a>
+    <a class="module-card" href="{% url 'disponibilidad_dollys' %}">
+        <h2>Dollys</h2>
+        <p>Disponibles y ocupados</p>
+    </a>
+    <a class="module-card" href="{% url 'disponibilidad_operadores' %}">
+        <h2>Operadores</h2>
+        <p>Disponibilidad, bloqueo y documentos</p>
+    </a>
+    <a class="module-card" href="{% url 'disponibilidad_almacenes' %}">
+        <h2>Almacenes</h2>
+        <p>Areas, estatus, colores y hora estimada</p>
+    </a>
+</div>
+{% endblock %}

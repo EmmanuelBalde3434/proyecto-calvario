@@ -1,0 +1,139 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Vigilancia</h1>
+<p><a class="button" href="{% url 'vigilancia_exportar' %}">Exportar Excel</a></p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Destino</th>
+            <th>Cliente</th>
+            <th>Remolque 1</th>
+            <th>Remolque 2</th>
+            <th>Unidad</th>
+            <th>Dolly</th>
+            <th>Operador</th>
+            <th>Tipo viaje</th>
+            <th>Estado</th>
+            <th>Ya salió</th>
+            <th>Ya regresó</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for programacion in programaciones %}
+            {% with pr=programacion.programacion_remolque|default:programacion.programacion_remolque_1 %}
+            <tr class="{% if programacion.estado == 'Cerrado' or programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.regreso_confirmado %}row-closed{% elif programacion.estado == 'En viaje' or programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.salida_confirmada %}row-traveling{% else %}row-programmed{% endif %}">
+                <td>{% if pr and pr.venta %}{{ pr.venta.fecha }}{% else %}Sin venta{% endif %}</td>
+                <td>{% if pr and pr.venta %}{{ pr.venta.destino }}{% else %}Sin venta{% endif %}</td>
+                <td>{% if pr and pr.venta %}{{ pr.venta.cliente }}{% else %}Sin venta{% endif %}</td>
+                <td>{% if pr %}{% if pr.remolque_1 %}{{ pr.remolque_1 }}{% elif pr.remolque %}{{ pr.remolque }}{% else %}Sin remolque{% endif %}{% else %}Sin remolque{% endif %}</td>
+                <td>{% if pr and pr.remolque_2 %}{{ pr.remolque_2 }}{% else %}Sin segundo remolque{% endif %}</td>
+                <td>{{ programacion.unidad }}</td>
+                <td>{% if programacion.dolly %}{{ programacion.dolly }}{% else %}Sin dolly{% endif %}</td>
+                <td>{% if programacion.operador %}{{ programacion.operador }}{% else %}Sin operador{% endif %}</td>
+                <td>{{ programacion.tipo_viaje }}</td>
+                <td>
+                    {% if programacion.estado == 'Cerrado' or programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.regreso_confirmado %}
+                        <span class="trip-label trip-label-closed">Cerrado</span>
+                    {% elif programacion.estado == 'En viaje' or programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.salida_confirmada %}
+                        <span class="trip-label trip-label-traveling">En viaje</span>
+                    {% else %}
+                        <span class="trip-label trip-label-programmed">Programado</span>
+                    {% endif %}
+                </td>
+                <td>{% if programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.salida_confirmada %}Sí{% else %}No{% endif %}</td>
+                <td>{% if programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.regreso_confirmado %}Sí{% else %}No{% endif %}</td>
+                <td><a href="{% url 'vigilancia_detalle' programacion.pk %}">Ver</a></td>
+            </tr>
+            {% endwith %}
+        {% empty %}
+            <tr><td colspan="13">No hay viajes programados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Huamantla</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Operacion</th>
+            <th>Destino</th>
+            <th>Unidad</th>
+            <th>Tolva / remolque 1</th>
+            <th>Tolva / remolque 2</th>
+            <th>Dolly</th>
+            <th>Operador</th>
+            <th>Carga salida</th>
+            <th>Carga retorno</th>
+            <th>Estado</th>
+            <th>Ya salio</th>
+            <th>Ya regreso</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for huamantla in huamantlas %}
+            <tr class="{% if huamantla.estado_operativo == 'Cerrado' or huamantla.registro_vigilancia_seguro and huamantla.registro_vigilancia_seguro.regreso_confirmado %}row-closed{% elif huamantla.estado_operativo == 'En proceso' or huamantla.registro_vigilancia_seguro and huamantla.registro_vigilancia_seguro.salida_confirmada %}row-traveling{% else %}row-programmed{% endif %}">
+                <td>{{ huamantla.fecha_programacion }}</td>
+                <td>{{ huamantla.tipo_operacion }}</td>
+                <td>{{ huamantla.destino|default:'' }}</td>
+                <td>{{ huamantla.unidad }}</td>
+                <td>{{ huamantla.remolque_1 }}</td>
+                <td>{{ huamantla.remolque_2|default:'' }}</td>
+                <td>{{ huamantla.dolly|default:'' }}</td>
+                <td>{{ huamantla.operador }}</td>
+                <td>{{ huamantla.carga_salida }}</td>
+                <td>{{ huamantla.carga_retorno }}</td>
+                <td>{{ huamantla.estado_operativo }}</td>
+                <td>{% if huamantla.registro_vigilancia_seguro and huamantla.registro_vigilancia_seguro.salida_confirmada %}Si{% else %}No{% endif %}</td>
+                <td>{% if huamantla.registro_vigilancia_seguro and huamantla.registro_vigilancia_seguro.regreso_confirmado %}Si{% else %}No{% endif %}</td>
+                <td><a href="{% url 'vigilancia_huamantla_detalle' huamantla.pk %}">Ver</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="14">No hay programaciones Huamantla.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Recolectas</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Seccion</th>
+            <th>Remolque</th>
+            <th>Unidad</th>
+            <th>Dolly</th>
+            <th>Operador</th>
+            <th>Que lleva</th>
+            <th>Estado</th>
+            <th>Ya salio</th>
+            <th>Ya regreso</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for recolecta in recolectas %}
+            <tr class="{% if recolecta.estado_operativo == 'Cerrado' or recolecta.registro_vigilancia_seguro and recolecta.registro_vigilancia_seguro.regreso_confirmado %}row-closed{% elif recolecta.estado_operativo == 'En proceso' or recolecta.registro_vigilancia_seguro and recolecta.registro_vigilancia_seguro.salida_confirmada %}row-traveling{% else %}row-programmed{% endif %}">
+                <td>{{ recolecta.fecha_programacion }}</td>
+                <td>{{ recolecta.seccion }}</td>
+                <td>{{ recolecta.remolque }}</td>
+                <td>{{ recolecta.unidad }}</td>
+                <td>{{ recolecta.dolly|default:'' }}</td>
+                <td>{{ recolecta.operador }}</td>
+                <td>{{ recolecta.carga_para_granja }}</td>
+                <td>{{ recolecta.estado_operativo }}</td>
+                <td>{% if recolecta.registro_vigilancia_seguro and recolecta.registro_vigilancia_seguro.salida_confirmada %}Si{% else %}No{% endif %}</td>
+                <td>{% if recolecta.registro_vigilancia_seguro and recolecta.registro_vigilancia_seguro.regreso_confirmado %}Si{% else %}No{% endif %}</td>
+                <td><a href="{% url 'vigilancia_recolecta_detalle' recolecta.pk %}">Ver</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="11">No hay recolectas programadas.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

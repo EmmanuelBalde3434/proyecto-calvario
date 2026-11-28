@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+{% load core_extras %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+<section class="panel">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ formatos_formset.management_form }}
+        {{ contactos_formset.management_form }}
+
+        <h2>Datos generales</h2>
+        <div class="form-grid">
+            {% for name in "numero_cliente,razon_social,nombre_comercial,rfc,curp,fecha_alta,tipo_cliente,moneda,iva_cliente,grupo,sucursal,regimen_fiscal,uso_cfdi,correo_facturacion,telefono,celular,contacto,activo,operador_logistico,aplicar_detalle_viaje_xml"|split:"," %}
+                {% with field=form|get_item:name %}
+                    {% if field %}
+                        <label><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}</label>
+                    {% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <h2>Pagos/Creditos</h2>
+        <div class="form-grid">
+            {% for name in "forma_pago,dias_credito,limite_credito_pesos,limite_credito_dolares,saldo_facturado_pesos,saldo_facturado_dolares,viajes_pendientes_facturar_pesos,viajes_pendientes_facturar_dolares,limitar_viajes,limite_facturas_vencidas,banco_ordenante,banco_ordenante_extranjero,banco_rfc,banco_no_cuenta"|split:"," %}
+                {% with field=form|get_item:name %}
+                    {% if field %}<label><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}</label>{% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <h2>Domicilio</h2>
+        <div class="form-grid">
+            {% for name in "pais,codigo_postal,estado,municipio,localidad,colonia,calle,numero_exterior,numero_interior,domicilio_fiscal"|split:"," %}
+                {% with field=form|get_item:name %}
+                    {% if field %}<label><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}</label>{% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <h2>Formatos</h2>
+        <table>
+            <thead><tr><th>Formato</th><th>Tipo proceso</th><th>Activo</th><th>Eliminar</th></tr></thead>
+            <tbody>
+                {% for item in formatos_formset %}
+                    <tr>
+                        <td>{{ item.id }}{{ item.formato }}</td>
+                        <td>{{ item.tipo_proceso }}</td>
+                        <td>{{ item.activo }}</td>
+                        <td>{% if item.DELETE %}{{ item.DELETE }}{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>Procesos especiales</h2>
+        <div class="form-grid">
+            {% for name in "frecuencia_estado_cuenta_dias,enviar_estado_cuenta_cada,enviar_estado_cuenta_a_partir_de,activar_envio_seguimiento_viajes,importar_ubicaciones,importar_folio_manhattan,mostrar_solo_id_origen,valor_mercancia_moneda_xml,no_equivalencia_idubicacion,calculo_amortizacion,excluir_condiciones_pago_xml,short_name_sap,integracion_icl_mazda,correo_procesos,edi_ups,scac"|split:"," %}
+                {% with field=form|get_item:name %}
+                    {% if field %}<label><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}</label>{% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <h2>Inf. adicional</h2>
+        <div class="form-grid">
+            {% for name in "permitir_agrupar_conceptos_facturar,ajustar_decimales_conceptos,aplicar_detalle_concepto_xml,desglosar_detalle_concepto_xml,no_registro_identidad_fiscal,desglosar_info_viaje_xml,desglose_nombre_concepto,desglose_descripcion_ruta,desglose_fecha_viaje,desglose_no_viaje_cliente,desglose_observaciones_factura,clave_tar,distancia_distribuidora_cliente,no_proveedor,longitud,latitud"|split:"," %}
+                {% with field=form|get_item:name %}
+                    {% if field %}<label><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}</label>{% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <h2>Complementos</h2>
+        <div class="form-grid">
+            {% for name in "complemento,clave_ifs"|split:"," %}
+                {% with field=form|get_item:name %}
+                    {% if field %}<label><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}</label>{% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <h2>Observaciones</h2>
+        <div class="form-grid">
+            {% for name in "descripcion_observacion,archivo_observacion,observaciones_cliente"|split:"," %}
+                {% with field=form|get_item:name %}
+                    {% if field %}<label><span>{{ field.label }}</span>{{ field }}{% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}</label>{% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        <h2>Contactos</h2>
+        <table>
+            <thead><tr><th>Nombre contacto</th><th>Correo electronico</th><th>Telefonos</th><th>Parametros configurados</th><th>Activo</th><th>Eliminar</th></tr></thead>
+            <tbody>
+                {% for item in contactos_formset %}
+                    <tr>
+                        <td>{{ item.id }}{{ item.nombre }}</td>
+                        <td>{{ item.correo }}</td>
+                        <td>{{ item.telefonos }}</td>
+                        <td>{{ item.parametros_configurados }}</td>
+                        <td>{{ item.activo }}</td>
+                        <td>{% if item.DELETE %}{{ item.DELETE }}{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p>
+            <button type="submit">Aceptar</button>
+            <a class="button" href="{% url 'clientes_fiscales_lista' %}">Cancelar</a>
+        </p>
+    </form>
+</section>
+{% endblock %}

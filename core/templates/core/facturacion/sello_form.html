@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+<section class="panel">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+                <label>
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}
+                </label>
+            {% endfor %}
+        </div>
+        <button type="submit">Aceptar</button>
+        <a class="button" href="{% url 'sellos_digitales_lista' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

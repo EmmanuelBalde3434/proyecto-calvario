@@ -1,0 +1,110 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Histórico de Viajes</h1>
+<p><a class="button" href="{% url 'historico_exportar' %}">Exportar Excel</a></p>
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Prioridad</th>
+            <th>Destino</th>
+            <th>Cliente</th>
+            <th>Cajas</th>
+            <th>Piezas</th>
+            <th>Peso</th>
+            <th>Tipo producto</th>
+            <th>Remolque 1</th>
+            <th>Remolque 2</th>
+            <th>Remisión</th>
+            <th>Pedido</th>
+            <th>Guía</th>
+            <th>Vale salida</th>
+            <th>Tipo viaje</th>
+            <th>Unidad</th>
+            <th>Dolly</th>
+            <th>Operador</th>
+            <th>Estado liquidación</th>
+            <th>Color liquidación</th>
+            <th>Saldo pendiente</th>
+            <th>Liquidaciones pendientes</th>
+            <th>Semaforo operador</th>
+            <th>Carta Porte</th>
+            <th>UUID Carta Porte</th>
+            <th>Factura</th>
+            <th>UUID Factura</th>
+            <th>Estado documental</th>
+            <th>Estado</th>
+            <th>Ya salió</th>
+            <th>Fecha salida</th>
+            <th>Ya regresó</th>
+            <th>Fecha regreso</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for programacion in programaciones %}
+            {% with pr=programacion.programacion_remolque|default:programacion.programacion_remolque_1 %}
+            <tr>
+                {% if pr and pr.venta %}
+                    <td>{{ pr.venta.fecha }}</td>
+                    <td>{{ pr.venta.prioridad }}</td>
+                    <td>{{ pr.venta.destino }}</td>
+                    <td>{{ pr.venta.cliente }}</td>
+                    <td>{{ pr.venta.numero_cajas }}</td>
+                    <td>{{ pr.venta.piezas }}</td>
+                    <td>{{ pr.venta.peso }}</td>
+                    <td>{{ pr.venta.tipo_producto }}</td>
+                {% else %}
+                    <td>Sin venta</td>
+                    <td>Sin venta</td>
+                    <td>Sin venta</td>
+                    <td>Sin venta</td>
+                    <td>Sin venta</td>
+                    <td>Sin venta</td>
+                    <td>Sin venta</td>
+                    <td>Sin venta</td>
+                {% endif %}
+                {% if pr %}
+                    <td>{% if pr.remolque_1 %}{{ pr.remolque_1 }}{% elif pr.remolque %}{{ pr.remolque }}{% else %}Sin remolque{% endif %}</td>
+                    <td>{% if pr.remolque_2 %}{{ pr.remolque_2 }}{% else %}Sin segundo remolque{% endif %}</td>
+                    <td>{{ pr.numero_remision }}</td>
+                    <td>{{ pr.numero_pedido }}</td>
+                    <td>{{ pr.numero_guia }}</td>
+                    <td>{{ pr.numero_vale_salida }}</td>
+                {% else %}
+                    <td>Sin programación de remolque</td>
+                    <td>Sin segundo remolque</td>
+                    <td>Sin programación de remolque</td>
+                    <td>Sin programación de remolque</td>
+                    <td>Sin programación de remolque</td>
+                    <td>Sin programación de remolque</td>
+                {% endif %}
+                <td>{{ programacion.tipo_viaje }}</td>
+                <td>{{ programacion.unidad }}</td>
+                <td>{% if programacion.dolly %}{{ programacion.dolly }}{% else %}Sin dolly{% endif %}</td>
+                <td>{% if programacion.operador %}{{ programacion.operador }}{% else %}Sin operador{% endif %}</td>
+                <td>{{ programacion.liquidacion_viaje_segura.estado_liquidacion }}</td>
+                <td><strong class="status-{{ programacion.liquidacion_viaje_segura.color_estado }}">{{ programacion.liquidacion_color_texto }}</strong></td>
+                <td>{{ programacion.liquidacion_viaje_segura.saldo_pendiente }}</td>
+                <td>{% if programacion.estado_liquidacion_operador %}{{ programacion.estado_liquidacion_operador.cantidad_pendientes }}{% else %}-{% endif %}</td>
+                <td>{% if programacion.estado_liquidacion_operador %}<strong class="status-{{ programacion.estado_liquidacion_operador.color }}">{{ programacion.estado_liquidacion_operador.mensaje }}</strong>{% else %}-{% endif %}</td>
+                <td>{% if programacion.estado_documental.carta %}<a href="{% url 'carta_porte_detalle' programacion.estado_documental.carta.pk %}">{{ programacion.estado_documental.carta.folio|default:programacion.estado_documental.carta.estado }}</a>{% else %}No{% endif %}</td>
+                <td>{% if programacion.estado_documental.carta %}{{ programacion.estado_documental.carta.uuid }}{% endif %}</td>
+                <td>{% if programacion.estado_documental.factura %}<a href="{% url 'facturacion_detalle' programacion.estado_documental.factura.pk %}">{{ programacion.estado_documental.factura.folio_interno|default:programacion.estado_documental.factura.estado }}</a>{% else %}No{% endif %}</td>
+                <td>{% if programacion.estado_documental.factura %}{{ programacion.estado_documental.factura.uuid }}{% endif %}</td>
+                <td><strong class="status-{{ programacion.estado_documental.color }}">{% if programacion.estado_documental.autorizado %}Autorizado{% else %}Pendiente{% endif %}</strong></td>
+                <td>{{ programacion.estado }}</td>
+                <td>{% if programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.salida_confirmada %}Sí{% else %}No{% endif %}</td>
+                <td>{% if programacion.registro_vigilancia_seguro %}{{ programacion.registro_vigilancia_seguro.fecha_salida }}{% endif %}</td>
+                <td>{% if programacion.registro_vigilancia_seguro and programacion.registro_vigilancia_seguro.regreso_confirmado %}Sí{% else %}No{% endif %}</td>
+                <td>{% if programacion.registro_vigilancia_seguro %}{{ programacion.registro_vigilancia_seguro.fecha_regreso }}{% endif %}</td>
+                <td><a href="{% url 'historico_detalle' programacion.pk %}">Ver</a></td>
+            </tr>
+            {% endwith %}
+        {% empty %}
+            <tr><td colspan="34">No hay viajes históricos.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" name="guardar_carta">Guardar Carta Porte</button>
+        <a class="button" href="{% if carta %}{% url 'carta_porte_detalle' carta.pk %}{% else %}{% url 'carta_porte_lista' %}{% endif %}">Cancelar</a>
+    </form>
+</section>
+
+{% if carta %}
+<section class="panel">
+    <h2>Agregar mercancia</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ mercancia_form.as_p }}
+        <button type="submit" name="agregar_mercancia">Agregar mercancia</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Agregar ubicacion</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ ubicacion_form.as_p }}
+        <button type="submit" name="agregar_ubicacion">Agregar ubicacion</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+<section class="panel">
+    <h2>Información de venta</h2>
+    <p><strong>Fecha:</strong> {{ programacion.venta.fecha }}</p>
+    <p><strong>Prioridad:</strong> {{ programacion.venta.prioridad }}</p>
+    <p><strong>Destino:</strong> {{ programacion.venta.destino }}</p>
+    <p><strong>Cliente:</strong> {{ programacion.venta.cliente }}</p>
+    <p><strong>Cajas:</strong> {{ programacion.venta.numero_cajas }}</p>
+    <p><strong>Piezas:</strong> {{ programacion.venta.piezas }}</p>
+    <p><strong>Peso:</strong> {{ programacion.venta.peso }}</p>
+    <p><strong>Tipo producto:</strong> {{ programacion.venta.tipo_producto }}</p>
+    <p><strong>Descripción:</strong> {{ programacion.venta.descripcion_producto }}</p>
+    <p><strong>Observaciones:</strong> {{ programacion.venta.comentarios }}</p>
+</section>
+<section class="panel">
+    <h2>Información de remolques / almacén</h2>
+    <p><strong>Remolque 1:</strong> {{ programacion.remolque_1|default:programacion.remolque }}</p>
+    <p><strong>Remolque 2:</strong> {{ programacion.remolque_2 }}</p>
+    <p><strong>Remisión:</strong> {{ programacion.numero_remision }}</p>
+    <p><strong>Pedido:</strong> {{ programacion.numero_pedido }}</p>
+    <p><strong>Guía:</strong> {{ programacion.numero_guia }}</p>
+    <p><strong>Vale salida:</strong> {{ programacion.numero_vale_salida }}</p>
+    <p><strong>Observaciones almacén:</strong> {{ programacion.observaciones_almacen }}</p>
+</section>

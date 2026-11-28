@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Programación Remolques</h1>
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'programacion_remolques_nueva' %}">Nueva programación</a>
+        <a class="button" href="{% url 'programacion_remolques_importar' %}">Importar Excel</a>
+    {% endif %}
+    <a class="button" href="{% url 'programacion_remolques_exportar' %}">Exportar Excel</a>
+</p>
+
+{% if puede_editar and ventas_sin_programar %}
+<section class="panel">
+    <h2>Ventas pendientes de programar remolque</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Destino</th>
+                <th>Cliente</th>
+                <th>Cajas</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venta in ventas_sin_programar %}
+                <tr>
+                    <td>{{ venta.fecha }}</td>
+                    <td>{{ venta.destino }}</td>
+                    <td>{{ venta.cliente }}</td>
+                    <td>{{ venta.numero_cajas }}</td>
+                    <td><a href="{% url 'programacion_remolques_desde_venta' venta.pk %}">Programar remolque</a></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+<table>
+    <thead>
+        <tr>
+            <th>Venta</th>
+            <th>Remolque 1</th>
+            <th>Remolque 2</th>
+            <th>Remisión</th>
+            <th>Pedido</th>
+            <th>Guía</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for programacion in programaciones %}
+            <tr>
+                <td>{{ programacion.venta }}</td>
+                <td>{{ programacion.remolque_1|default:programacion.remolque }}</td>
+                <td>{{ programacion.remolque_2 }}</td>
+                <td>{{ programacion.numero_remision }}</td>
+                <td>{{ programacion.numero_pedido }}</td>
+                <td>{{ programacion.numero_guia }}</td>
+                <td><a href="{% url 'programacion_remolques_detalle' programacion.pk %}">Ver</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">No hay programación de remolques.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<p>
+    <a class="button" href="{% url 'disponibilidad_inicio' %}">Disponibilidad</a>
+    <a class="button" href="{% url 'disponibilidad_exportar' %}">Exportar Excel</a>
+</p>
+
+<p><strong>Total:</strong> {{ total }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Recurso</th>
+            <th>Tipo</th>
+            <th>Tipo extra</th>
+            <th>Placa</th>
+            <th>Area actual</th>
+            <th>Estatus</th>
+            <th>Disponible</th>
+            <th>Disponible fisicamente</th>
+            <th>Liquidaciones pendientes</th>
+            <th>Puede salir</th>
+            <th>Color</th>
+            <th>Motivo</th>
+            <th>Hora estimada</th>
+            <th>Ultimo usuario</th>
+            <th>Ultima actualizacion</th>
+            <th>Observaciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fila in filas %}
+            <tr>
+                <td>{{ fila.identificador }}</td>
+                <td>{{ fila.tipo }}</td>
+                <td>{{ fila.tipo_extra }}</td>
+                <td>{{ fila.placa }}</td>
+                <td>{{ fila.area_actual }}</td>
+                <td>{{ fila.estatus }}</td>
+                <td>{% if fila.disponible %}Si{% else %}No{% endif %}</td>
+                <td>{% if fila.disponible_fisicamente == False %}No{% elif fila.disponible_fisicamente == True %}Si{% else %}-{% endif %}</td>
+                <td>{{ fila.liquidaciones_pendientes|default:'-' }}</td>
+                <td>{% if fila.puede_salir == False %}No{% elif fila.puede_salir == True %}Si{% else %}-{% endif %}</td>
+                <td><strong class="status-{{ fila.color }}">{{ fila.color_texto }}</strong></td>
+                <td>{{ fila.motivo }}</td>
+                <td>{{ fila.hora_estimada_liberacion|default:'-' }}</td>
+                <td>{{ fila.ultimo_usuario|default:'-' }}</td>
+                <td>{{ fila.ultima_actualizacion|default:'-' }}</td>
+                <td>{{ fila.observaciones }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="16">No hay registros con estos filtros.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

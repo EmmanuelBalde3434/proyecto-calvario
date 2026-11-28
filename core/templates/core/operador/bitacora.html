@@ -1,0 +1,39 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Bitacora NOM-087 / seguimiento</h2>
+    <p class="muted">Linea de tiempo para manejo, detenciones, llegada con cliente, salida de cliente y evaluacion.</p>
+    {% if viaje_cerrado %}
+        <p><span class="status status-aprobado">Viaje cerrado por Vigilancia</span></p>
+        <p class="muted">La bitacora queda en modo consulta.</p>
+    {% endif %}
+    <div class="actions">
+        {% if not viaje_cerrado %}
+        <a class="button success" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'iniciar' %}">Iniciar viaje</a>
+        <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'parada' %}">Detencion / motivo</a>
+        <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'cliente' %}">Llegada con cliente</a>
+        <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'salida_cliente' %}">Salida de cliente</a>
+        <a class="button" href="{% url 'operador_viaje_bitacora_nuevo' programacion.pk 'evaluacion' %}">Evaluacion de servicio</a>
+        <a class="button warning" href="{% url 'operador_viaje_gasto_nuevo' programacion.pk %}">Registrar gasto</a>
+        {% endif %}
+        <a class="button secondary" href="{% url 'operador_viaje_detalle' programacion.pk %}">Volver al viaje</a>
+    </div>
+</div>
+
+{% for evento in eventos %}
+    <div class="card">
+        <h3>{{ evento.tipo_evento }}</h3>
+        <p><strong>Tiempo desde evento anterior:</strong> {{ evento.tiempo_desde_anterior }}</p>
+        <p><strong>Fecha y hora:</strong> {{ evento.fecha_hora }}</p>
+        <p><strong>GPS:</strong> {{ evento.latitud|default:'' }} {{ evento.longitud|default:'' }}</p>
+        {% if evento.motivo %}<p><strong>Motivo:</strong> {{ evento.motivo }}</p>{% endif %}
+        {% if evento.observaciones %}<p><strong>Observaciones:</strong> {{ evento.observaciones }}</p>{% endif %}
+        {% if evento.foto %}<p><a href="{{ evento.foto.url }}" target="_blank" rel="noopener">Ver foto</a></p>{% endif %}
+    </div>
+{% empty %}
+    <div class="card">
+        <p>No hay eventos registrados todavia.</p>
+    </div>
+{% endfor %}
+{% endblock %}

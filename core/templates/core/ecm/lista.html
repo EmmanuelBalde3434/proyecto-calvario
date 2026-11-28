@@ -1,0 +1,100 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>ECM</h1>
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'ecm_nuevo' %}">Nuevo ECM manual</a>
+        <a class="button" href="{% url 'ecm_importar' %}">Importar Excel</a>
+    {% endif %}
+    <a class="button" href="{% url 'ecm_exportar' %}">Exportar Excel</a>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+{% if puede_editar %}
+<section class="panel">
+    <h2>Capturar ECM desde viaje programado</h2>
+    <p>Estos viajes ya traen unidad, operador y destino. Puedes capturar la lectura ECM sin volver a escribir esa informacion.</p>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Tipo viaje</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for programacion in viajes_programados %}
+                    <tr>
+                        <td>{{ programacion.fecha_programacion }}</td>
+                        <td>{{ programacion.unidad }}</td>
+                        <td>{{ programacion.operador }}</td>
+                        <td>{{ programacion.programacion_remolque.venta.destino }}</td>
+                        <td>{{ programacion.tipo_viaje }}</td>
+                        <td><a href="{% url 'ecm_nuevo' %}?programacion={{ programacion.pk }}">Capturar ECM</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">No hay viajes pendientes de ECM.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="panel">
+    <h2>Lecturas ECM</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Kms recorridos lectura</th>
+                    <th>Litros consumidos lectura</th>
+                    <th>Kms acum. odometro</th>
+                    <th>Rendimiento lectura</th>
+                    <th>MAX RPM</th>
+                    <th>Cantidad frenadas</th>
+                    <th>Velocidad maxima</th>
+                    <th>Frenadas panico</th>
+                    <th>Tiempo exceso velocidad</th>
+                    <th>% tiempo exc. vel.</th>
+                    <th>Observaciones</th>
+                    {% if puede_editar %}<th></th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for registro in registros %}
+                    <tr>
+                        <td>{{ registro.fecha }}</td>
+                        <td>{{ registro.unidad }}</td>
+                        <td>{{ registro.operador|default:"" }}</td>
+                        <td>{{ registro.destino|default:"" }}</td>
+                        <td>{{ registro.km_recorridos_lectura|default:"" }}</td>
+                        <td>{{ registro.litros_consumidos_lectura|default:"" }}</td>
+                        <td>{{ registro.kms_acumulados_odometro|default:"" }}</td>
+                        <td>{{ registro.rendimiento_lectura|floatformat:2|default:"" }}</td>
+                        <td>{{ registro.max_rpm|default:"" }}</td>
+                        <td>{{ registro.cantidad_frenadas|default:"" }}</td>
+                        <td>{{ registro.velocidad_maxima|default:"" }}</td>
+                        <td>{{ registro.frenadas_panico|default:"" }}</td>
+                        <td>{{ registro.tiempo_exceso_velocidad|default:"" }}</td>
+                        <td>{{ registro.porcentaje_tiempo_exceso_velocidad|default:"" }}</td>
+                        <td>{{ registro.observaciones|default:"" }}</td>
+                        {% if puede_editar %}<td><a href="{% url 'ecm_editar' registro.pk %}">Editar</a></td>{% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="16">No hay registros ECM.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

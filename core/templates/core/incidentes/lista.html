@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Incidentes</h1>
+<p>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<section class="panel">
+    <h2>Golpes reportados en unidad, remolques o dolly</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Unidad golpeada</th>
+                    <th>Remolque golpeado</th>
+                    <th>Dolly golpeado</th>
+                    <th>Descripcion</th>
+                    <th>Usuario registro</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for incidente in incidentes %}
+                    <tr>
+                        <td>{{ incidente.fecha_hora }}</td>
+                        <td>{{ incidente.unidad }}</td>
+                        <td>{{ incidente.operador }}</td>
+                        <td>{{ incidente.destino }}</td>
+                        <td>{% if incidente.golpes_unidad %}Si{% else %}No{% endif %}</td>
+                        <td>{% if incidente.golpes_remolque %}Si{% else %}No{% endif %}</td>
+                        <td>{% if incidente.golpes_dolly %}Si{% else %}No{% endif %}</td>
+                        <td>{{ incidente.descripcion_golpes|default:incidente.observaciones }}</td>
+                        <td>{{ incidente.usuario_registro|default:"" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9">No hay golpes registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

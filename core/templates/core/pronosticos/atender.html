@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Atender alarma</h1>
+<section class="panel">
+    <p><strong>Unidad:</strong> {{ pronostico.unidad }}</p>
+    <p><strong>Tipo:</strong> {{ pronostico.tipo_alerta }}</p>
+    <p><strong>Mensaje:</strong> {{ pronostico.mensaje }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Marcar atendida</button>
+        <a class="button" href="{% url 'pronosticos_lista' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

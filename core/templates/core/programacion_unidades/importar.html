@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Importar programación unidades y operadores</h1>
+<section class="panel">
+    <p>Por seguridad, usa primero Exportar Excel como plantilla. La importación masiva debe validar disponibilidad de unidad, dolly y operador.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="archivo" accept=".xlsx" required>
+        <button type="submit">Importar</button>
+        <a class="button" href="{% url 'programacion_unidades_lista' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

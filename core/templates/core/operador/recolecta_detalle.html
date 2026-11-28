@@ -1,0 +1,69 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Detalle de recolecta</h2>
+    {% if aviso %}
+        <span class="status status-{{ aviso.estado_aviso|lower }}">{{ aviso.estado_aviso }}</span>
+    {% else %}
+        <span class="status status-pendiente">Sin aviso generado</span>
+    {% endif %}
+    {% if cerrada %}
+        <p><span class="status status-aprobado">Cerrada por Vigilancia</span></p>
+        <p class="muted">Esta recolecta ya no puede modificarse desde el portal del operador.</p>
+    {% endif %}
+
+    <div class="actions">
+        {% if not cerrada %}
+            {% if aviso and not aviso.codigo_verificado %}
+                <a class="button" href="{% url 'operador_recolecta_verificar' programacion.pk %}">Verificar codigo</a>
+            {% endif %}
+            {% if aviso and aviso.codigo_verificado and aviso.respuesta_operador != 'Aceptado' %}
+                <a class="button success" href="{% url 'operador_recolecta_aceptar' programacion.pk %}">Aceptar recolecta</a>
+                <a class="button danger" href="{% url 'operador_recolecta_rechazar' programacion.pk %}">No estoy disponible</a>
+            {% endif %}
+            {% if aviso and aviso.estado_aviso == 'Aceptado' %}
+                <a class="button success" href="{% url 'operador_recolecta_checklist' programacion.pk %}">Hacer checklist</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+{% if aviso %}
+<div class="card">
+    <h3>Mensaje de recolecta</h3>
+    <p><strong>Codigo de verificacion:</strong> {{ aviso.codigo_verificacion }}</p>
+    <p><strong>Codigo verificado:</strong> {% if aviso.codigo_verificado %}Si{% else %}No{% endif %}</p>
+    <p><strong>Estado aviso:</strong> {{ aviso_visual.aviso_texto }}</p>
+    <p><strong>Respuesta:</strong> {{ aviso_visual.respuesta_texto }}</p>
+    <pre>{{ aviso.mensaje_generado }}</pre>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Recolecta</h3>
+    <div class="data-grid">
+        <div class="data-row"><strong>Fecha</strong><span>{{ programacion.fecha_programacion }}</span></div>
+        <div class="data-row"><strong>Seccion</strong><span>{{ programacion.seccion }}</span></div>
+        <div class="data-row"><strong>Unidad</strong><span>{{ programacion.unidad }}</span></div>
+        <div class="data-row"><strong>Remolque</strong><span>{{ programacion.remolque }}</span></div>
+        <div class="data-row"><strong>Dolly</strong><span>{{ programacion.dolly|default:'' }}</span></div>
+        <div class="data-row"><strong>Operador</strong><span>{{ programacion.operador }}</span></div>
+        <div class="data-row"><strong>Que lleva para la granja</strong><span>{{ programacion.carga_para_granja }}</span></div>
+        <div class="data-row"><strong>Descripcion carga</strong><span>{{ programacion.descripcion_carga_granja|default:'' }}</span></div>
+        <div class="data-row"><strong>Estado operativo</strong><span>{{ programacion.estado_operativo }}</span></div>
+        <div class="data-row"><strong>Observaciones</strong><span>{{ programacion.observaciones }}</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Checklist y vigilancia</h3>
+    <div class="data-grid">
+        <div class="data-row"><strong>Checklist</strong><span>{% if checklist %}{{ checklist.estado_checklist }}{% else %}Pendiente{% endif %}</span></div>
+        <div class="data-row"><strong>Salida confirmada</strong><span>{% if vigilancia and vigilancia.salida_confirmada %}Si{% else %}No{% endif %}</span></div>
+        <div class="data-row"><strong>Fecha salida</strong><span>{% if vigilancia %}{{ vigilancia.fecha_salida|default:'' }}{% endif %}</span></div>
+        <div class="data-row"><strong>Regreso confirmado</strong><span>{% if vigilancia and vigilancia.regreso_confirmado %}Si{% else %}No{% endif %}</span></div>
+        <div class="data-row"><strong>Fecha regreso</strong><span>{% if vigilancia %}{{ vigilancia.fecha_regreso|default:'' }}{% endif %}</span></div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Detalle venta</h1>
+<section class="panel">
+    <p><strong>Fecha:</strong> {{ venta.fecha }}</p>
+    <p><strong>Prioridad:</strong> {{ venta.prioridad }}</p>
+    <p><strong>Destino:</strong> {{ venta.destino }}</p>
+    <p><strong>Cliente:</strong> {{ venta.cliente }}</p>
+    <p><strong>Cajas:</strong> {{ venta.numero_cajas }}</p>
+    <p><strong>Piezas:</strong> {{ venta.piezas }}</p>
+    <p><strong>Peso:</strong> {{ venta.peso }}</p>
+    <p><strong>Tipo producto:</strong> {{ venta.tipo_producto }}</p>
+    <p><strong>Descripción producto:</strong> {{ venta.descripcion_producto }}</p>
+    <p><strong>Observaciones:</strong> {{ venta.comentarios }}</p>
+</section>
+{% if puede_editar %}<a class="button" href="{% url 'ventas_editar' venta.pk %}">Editar</a>{% endif %}
+<a class="button" href="{% url 'ventas_lista' %}">Volver</a>
+{% endblock %}

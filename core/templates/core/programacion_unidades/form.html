@@ -1,0 +1,155 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .jefe-trafico {
+        background:
+            linear-gradient(135deg, rgba(255,255,255,.94), rgba(238,247,255,.96)),
+            #eef7ff;
+        border: 2px solid #78b7ff;
+        border-left: 8px solid #0f766e;
+        border-radius: 12px;
+        box-shadow: 0 14px 34px rgba(15, 40, 87, .14);
+        color: #0f2857;
+        margin: 12px 0 18px;
+        max-height: calc(100vh - 28px);
+        overflow: auto;
+        padding: 16px;
+        position: sticky;
+        top: 12px;
+        z-index: 20;
+    }
+    .jefe-trafico h2 {
+        color: #071c3d;
+        font-size: 26px;
+        margin: 0 0 10px;
+    }
+    .jefe-trafico p {
+        background: rgba(255,255,255,.64);
+        border-left: 4px solid #f8c400;
+        border-radius: 8px;
+        margin: 8px 0;
+        padding: 8px 10px;
+    }
+    .jefe-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 12px;
+    }
+    .jefe-grid div {
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 10px;
+        box-shadow: 0 8px 18px rgba(15, 40, 87, .08);
+        min-height: 74px;
+        padding: 12px;
+    }
+    .jefe-grid strong {
+        color: #071c3d;
+        display: block;
+        font-size: 15px;
+        margin-bottom: 6px;
+    }
+    .jefe-card-unidad {
+        border-top: 5px solid #2563eb !important;
+    }
+    .jefe-card-operador {
+        border-top: 5px solid #16a34a !important;
+    }
+    .jefe-card-dolly {
+        border-top: 5px solid #f97316 !important;
+    }
+    .jefe-grid small {
+        color: #475569;
+    }
+    @media (max-width: 900px) {
+        .jefe-trafico {
+            max-height: none;
+            position: static;
+        }
+        .jefe-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<h1>{{ titulo }}</h1>
+{% if jefe_trafico_mensajes %}
+<section class="jefe-trafico">
+    <h2>Jefe de trafico IA</h2>
+    {% for mensaje in jefe_trafico_mensajes %}
+        <p>{{ mensaje }}</p>
+    {% endfor %}
+    {% if recomendacion_ia %}
+        <div class="jefe-grid">
+            <div class="jefe-card-unidad">
+                <strong>Unidades recomendadas</strong><br>
+                {% for unidad in recomendacion_ia.unidades %}
+                    {{ unidad }}<br>
+                {% empty %}
+                    No hay unidad compatible disponible.
+                {% endfor %}
+            </div>
+            <div class="jefe-card-operador">
+                <strong>Operadores recomendados</strong><br>
+                {% for item in recomendacion_ia.operadores %}
+                    {{ item.operador }}<br>
+                    <small>{{ item.motivo }}</small><br>
+                    <small>{{ item.motivo_nomina }}</small><br>
+                {% empty %}
+                    No hay operador compatible disponible.
+                {% endfor %}
+            </div>
+            <div class="jefe-card-dolly">
+                <strong>Dollys recomendados</strong><br>
+                {% for dolly in recomendacion_ia.dollys %}
+                    {{ dolly }}<br>
+                {% empty %}
+                    {% if recomendacion_ia.tipo_viaje == 'Full' %}No hay dolly disponible.{% else %}No aplica.{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% if programacion_remolque and recomendacion_ia.unidades and recomendacion_ia.operadores and recomendacion_ia.alertas|length == 0 %}
+            <form method="post" action="{% url 'programacion_unidades_aplicar_ia' programacion_remolque.pk %}" style="margin-top:12px;">
+                {% csrf_token %}
+                <button type="submit">Confirmar sugerencia IA, programar y avisar operador</button>
+            </form>
+        {% endif %}
+    {% endif %}
+</section>
+{% endif %}
+{% if programacion_remolque %}
+<section class="panel">
+    <h2>Información de venta y remolques</h2>
+    <p><strong>Venta:</strong> {{ programacion_remolque.venta }}</p>
+    <p><strong>Fecha:</strong> {{ programacion_remolque.venta.fecha }}</p>
+    <p><strong>Prioridad:</strong> {{ programacion_remolque.venta.prioridad }}</p>
+    <p><strong>Destino:</strong> {{ programacion_remolque.venta.destino }}</p>
+    <p><strong>Cliente:</strong> {{ programacion_remolque.venta.cliente }}</p>
+    <p><strong>Cajas:</strong> {{ programacion_remolque.venta.numero_cajas }}</p>
+    <p><strong>Piezas:</strong> {{ programacion_remolque.venta.piezas }}</p>
+    <p><strong>Peso:</strong> {{ programacion_remolque.venta.peso }}</p>
+    <p><strong>Tipo producto:</strong> {{ programacion_remolque.venta.tipo_producto }}</p>
+    <p><strong>Descripción:</strong> {{ programacion_remolque.venta.descripcion_producto }}</p>
+    <p><strong>Observaciones venta:</strong> {{ programacion_remolque.venta.comentarios }}</p>
+    <p><strong>Remolque 1:</strong> {{ programacion_remolque.remolque_1|default:programacion_remolque.remolque }}</p>
+    <p><strong>Remolque 2:</strong> {{ programacion_remolque.remolque_2 }}</p>
+    <p><strong>Remisión:</strong> {{ programacion_remolque.numero_remision }}</p>
+    <p><strong>Pedido:</strong> {{ programacion_remolque.numero_pedido }}</p>
+    <p><strong>Guía:</strong> {{ programacion_remolque.numero_guia }}</p>
+    <p><strong>Vale salida:</strong> {{ programacion_remolque.numero_vale_salida }}</p>
+    <p><strong>Observaciones almacén:</strong> {{ programacion_remolque.observaciones_almacen }}</p>
+</section>
+{% endif %}
+{% if programacion %}
+    {% include 'core/programacion_unidades/resumen.html' %}
+{% endif %}
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'programacion_unidades_lista' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

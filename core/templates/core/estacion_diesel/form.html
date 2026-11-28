@@ -1,0 +1,152 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+{% if programacion %}
+<section class="panel">
+    <h2>Informacion del viaje</h2>
+    <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+    <p><strong>Operador:</strong> {{ programacion.operador }}</p>
+    <p><strong>Destino:</strong> {{ programacion.programacion_remolque.venta.destino }}</p>
+    <p><strong>Remolque 1:</strong> {{ programacion.programacion_remolque.remolque_1|default:programacion.programacion_remolque.remolque }}</p>
+    <p><strong>Remolque 2:</strong> {{ programacion.programacion_remolque.remolque_2 }}</p>
+    <p><strong>Dolly:</strong> {{ programacion.dolly }}</p>
+    <p><strong>KM actual guardado:</strong> {{ programacion.unidad.kilometraje_actual|default:"Sin KM anterior" }}</p>
+</section>
+
+<section class="panel">
+    <h2>Historial de cargas de la unidad</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Litros</th>
+                <th>KM anterior</th>
+                <th>KM actual</th>
+                <th>KM recorridos</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for carga in historial_cargas %}
+                <tr>
+                    <td>{{ carga.fecha_hora }}</td>
+                    <td>{{ carga.litros_cargados }}</td>
+                    <td>{{ carga.km_anterior }}</td>
+                    <td>{{ carga.km_actual }}</td>
+                    <td>{{ carga.km_recorridos }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No hay cargas previas para esta unidad.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+<section class="panel">
+    <p>
+        Captura solo la informacion nueva de la estacion diesel. Si este registro viene de un viaje,
+        unidad, operador, destino, remolques y dolly se toman automaticamente de la programacion.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        {% if programacion %}
+            {{ form.programacion_unidad.as_hidden }}
+            {{ form.unidad.as_hidden }}
+            {{ form.operador.as_hidden }}
+            {{ form.destino.as_hidden }}
+        {% else %}
+            <h2>Relacion con viaje</h2>
+            <p>{{ form.programacion_unidad.label_tag }} {{ form.programacion_unidad }}</p>
+            <p>{{ form.unidad.label_tag }} {{ form.unidad }}</p>
+            <p>{{ form.operador.label_tag }} {{ form.operador }}</p>
+            <p>{{ form.destino.label_tag }} {{ form.destino }}</p>
+        {% endif %}
+
+        <h2>Combustible y kilometraje</h2>
+        <p>{{ form.tipo_movimiento.label_tag }} {{ form.tipo_movimiento }}</p>
+        <p>{{ form.area.label_tag }} {{ form.area }}</p>
+        <p>{{ form.otra_area.label_tag }} {{ form.otra_area }}</p>
+        <p>{{ form.litros_cargados.label_tag }} {{ form.litros_cargados }}</p>
+        <p>{{ form.km_anterior.label_tag }} {{ form.km_anterior }}</p>
+        <p>{{ form.km_actual.label_tag }} {{ form.km_actual }}</p>
+        <p>
+            <strong>KM recorridos calculados:</strong>
+            <span id="km-recorridos-preview">Pendiente</span>
+        </p>
+
+        <h2>Revision visual</h2>
+        <p>{{ form.llanta_auxiliar.label_tag }} {{ form.llanta_auxiliar }}</p>
+        <p>{{ form.tiene_golpes.label_tag }} {{ form.tiene_golpes }}</p>
+        <p>{{ form.golpes_unidad.label_tag }} {{ form.golpes_unidad }}</p>
+        <p>{{ form.golpes_remolque.label_tag }} {{ form.golpes_remolque }}</p>
+        <p>{{ form.golpes_dolly.label_tag }} {{ form.golpes_dolly }}</p>
+        <p>{{ form.descripcion_golpes.label_tag }} {{ form.descripcion_golpes }}</p>
+
+        <h2>Llegada de viaje / almacen de huevo</h2>
+        <p>{{ form.tablones_faltantes.label_tag }} {{ form.tablones_faltantes }}</p>
+        <p>{{ form.cantidad_tablones_faltantes.label_tag }} {{ form.cantidad_tablones_faltantes }}</p>
+        <p>{{ form.trae_producto_devolucion.label_tag }} {{ form.trae_producto_devolucion }}</p>
+        <p>{{ form.descripcion_producto_devolucion.label_tag }} {{ form.descripcion_producto_devolucion }}</p>
+
+        <h2>Bitacora de documentos</h2>
+        {% if programacion %}
+            <p><strong>Documentos para la unidad:</strong> {{ programacion.unidad }}</p>
+            <p><strong>Operador que recibira el mensaje:</strong> {{ programacion.operador }}</p>
+        {% endif %}
+        <p>{{ form.documentos_entregados.label_tag }} {{ form.documentos_entregados }}</p>
+        <p>
+            <label for="{{ form.documentos_unidad.id_for_label }}">
+                Documentos de unidad / torton{% if programacion %}: {{ programacion.unidad }}{% endif %}
+            </label>
+            {{ form.documentos_unidad }}
+        </p>
+        <p>{{ form.documentos_remolque_1.label_tag }} {{ form.documentos_remolque_1 }}</p>
+        <p>{{ form.documentos_remolque_2.label_tag }} {{ form.documentos_remolque_2 }}</p>
+        <p>{{ form.documentos_dolly.label_tag }} {{ form.documentos_dolly }}</p>
+        <p>{{ form.observaciones.label_tag }} {{ form.observaciones }}</p>
+
+        <button type="submit">Guardar y enviar mensaje al operador</button>
+        <a class="button" href="{% url 'estacion_diesel_lista' %}">Cancelar</a>
+    </form>
+</section>
+<script>
+    (function () {
+        var unidadKm = {
+            {% for unidad in unidades %}
+                "{{ unidad.pk }}": "{{ unidad.kilometraje_actual|default_if_none:'' }}"{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        };
+        var unidad = document.getElementById("id_unidad");
+        var anterior = document.getElementById("id_km_anterior");
+        var actual = document.getElementById("id_km_actual");
+        var preview = document.getElementById("km-recorridos-preview");
+        var programacionLigada = Boolean(document.getElementById("id_programacion_unidad") && document.getElementById("id_programacion_unidad").type === "hidden" && document.getElementById("id_programacion_unidad").value);
+
+        if (programacionLigada && anterior) {
+            anterior.readOnly = true;
+        }
+
+        function actualizarPreview() {
+            var kmAnterior = parseInt(anterior && anterior.value ? anterior.value : "", 10);
+            var kmActual = parseInt(actual && actual.value ? actual.value : "", 10);
+            if (!isNaN(kmAnterior) && !isNaN(kmActual) && kmActual >= kmAnterior) {
+                preview.textContent = (kmActual - kmAnterior) + " km";
+            } else {
+                preview.textContent = "Pendiente";
+            }
+        }
+
+        if (unidad && anterior) {
+            unidad.addEventListener("change", function () {
+                if (!anterior.value && unidadKm[unidad.value]) {
+                    anterior.value = unidadKm[unidad.value];
+                }
+                actualizarPreview();
+            });
+        }
+        if (anterior) anterior.addEventListener("input", actualizarPreview);
+        if (actual) actual.addEventListener("input", actualizarPreview);
+        actualizarPreview();
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Contra Recibos de Cliente</h1>
+<p>
+    <a class="button" href="{% url 'cobranza_contra_recibo_nuevo' %}">Agregar</a>
+    <a class="button" href="{% url 'cobranza_lista' %}">Cobranza</a>
+</p>
+<section class="panel">
+    <table>
+        <thead><tr><th>Folio</th><th>Cliente</th><th>Fecha</th><th>Promesa pago</th><th>Estatus</th><th>Facturas</th><th>Observaciones</th></tr></thead>
+        <tbody>
+            {% for recibo in recibos %}
+                <tr>
+                    <td>{{ recibo.folio|default:recibo.pk }}</td>
+                    <td>{{ recibo.cliente }}</td>
+                    <td>{{ recibo.fecha }}</td>
+                    <td>{{ recibo.fecha_promesa_pago|default:"" }}</td>
+                    <td>{{ recibo.estado }}</td>
+                    <td>{% for factura in recibo.facturas.all %}{{ factura.serie }}{{ factura.folio_interno|default:factura.pk }}{% if not forloop.last %}, {% endif %}{% empty %}Sin facturas{% endfor %}</td>
+                    <td>{{ recibo.observaciones }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Sin contra recibos.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

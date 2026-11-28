@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="panel">
+    <h1>Aviso al operador</h1>
+    <p>Se generó el aviso para: <strong>{{ aviso.operador }}</strong></p>
+    <p>Teléfono: <strong>{{ aviso.telefono_destino|default:'Sin teléfono' }}</strong></p>
+    <p>Estado aviso: <strong>{{ aviso_visual.aviso_texto }}</strong></p>
+    <p>Estado respuesta: <strong>{{ aviso_visual.respuesta_texto }}</strong></p>
+    <p>Código de verificación: <strong>{{ aviso.codigo_verificacion }}</strong></p>
+    {% if aviso.error_envio %}<p><strong>Aviso:</strong> {{ aviso.error_envio }}</p>{% endif %}
+
+    <h2>Mensaje para copiar</h2>
+    <textarea id="mensaje-aviso" rows="16" readonly>{{ aviso.mensaje_generado }}</textarea>
+
+    <p>
+        <button type="button" class="button" onclick="copiarMensaje()">Copiar mensaje</button>
+    </p>
+
+    {% if whatsapp_url %}
+        <p><a class="button" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Abrir WhatsApp</a></p>
+    {% else %}
+        <p class="muted">No hay teléfono capturado en el aviso. Puedes copiar el mensaje manualmente.</p>
+    {% endif %}
+
+    <p><a href="{% url 'admin:core_programacionunidad_changelist' %}">Volver a Programación Unidades y Operadores</a></p>
+</div>
+
+<script>
+    function copiarMensaje() {
+        var campo = document.getElementById('mensaje-aviso');
+        campo.select();
+        document.execCommand('copy');
+        alert('Mensaje copiado.');
+    }
+</script>
+{% endblock %}

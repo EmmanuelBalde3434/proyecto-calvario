@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Detalle Vigilancia Recolecta</h1>
+
+<section class="panel">
+    <h2>Recolecta</h2>
+    <p><strong>Fecha:</strong> {{ programacion.fecha_programacion }}</p>
+    <p><strong>Seccion:</strong> {{ programacion.seccion }}</p>
+    <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+    <p><strong>Remolque:</strong> {{ programacion.remolque }}</p>
+    <p><strong>Dolly:</strong> {{ programacion.dolly|default:'' }}</p>
+    <p><strong>Operador:</strong> {{ programacion.operador }}</p>
+    <p><strong>Que lleva para la granja:</strong> {{ programacion.carga_para_granja }}</p>
+    <p><strong>Estado operativo:</strong> {{ programacion.estado_operativo }}</p>
+    <p><strong>Observaciones:</strong> {{ programacion.observaciones }}</p>
+</section>
+
+<section class="panel">
+    <h2>Vigilancia</h2>
+    <p><strong>Salida confirmada:</strong> {% if registro and registro.salida_confirmada %}Si{% else %}No{% endif %}</p>
+    <p><strong>Fecha salida:</strong> {% if registro and registro.fecha_salida %}{{ registro.fecha_salida }}{% endif %}</p>
+    <p><strong>Regreso confirmado:</strong> {% if registro and registro.regreso_confirmado %}Si{% else %}No{% endif %}</p>
+    <p><strong>Fecha regreso:</strong> {% if registro and registro.fecha_regreso %}{{ registro.fecha_regreso }}{% endif %}</p>
+    <p><strong>Observaciones salida:</strong> {% if registro %}{{ registro.observaciones_salida }}{% endif %}</p>
+    <p><strong>Observaciones regreso:</strong> {% if registro %}{{ registro.observaciones_regreso }}{% endif %}</p>
+</section>
+
+<section class="panel">
+    <h2>Confirmacion del operador</h2>
+    {% if autorizado_salida %}
+        <p><strong>Autorizado para salida:</strong> Si</p>
+    {% else %}
+        <p><strong>Autorizado para salida:</strong> No</p>
+        <p><strong>Motivo:</strong> {{ motivo_bloqueo_salida }}</p>
+    {% endif %}
+</section>
+
+{% if puede_confirmar %}
+    <p>
+        {% if autorizado_salida %}
+            <a class="button" href="{% url 'vigilancia_recolecta_salida' programacion.pk %}">Confirmar salida</a>
+        {% else %}
+            <span class="button" style="background:#9ca3af;">Salida bloqueada</span>
+        {% endif %}
+        <a class="button" href="{% url 'vigilancia_recolecta_regreso' programacion.pk %}">Confirmar regreso</a>
+    </p>
+{% endif %}
+<p><a class="button" href="{% url 'vigilancia_lista' %}">Volver</a></p>
+{% endblock %}

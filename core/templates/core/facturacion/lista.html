@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Facturacion</h1>
+<p>
+    <a class="button" href="{% url 'facturacion_nueva' %}">Nueva factura</a>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<section class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Folio</th>
+                <th>Viaje</th>
+                <th>Cliente</th>
+                <th>Carta Porte</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>UUID</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for factura in facturas %}
+                <tr>
+                    <td>{{ factura.serie }}{{ factura.folio_interno|default:"Sin folio" }}</td>
+                    <td>{{ factura.programacion_unidad }}</td>
+                    <td>{{ factura.razon_social|default:factura.cliente_fiscal }}</td>
+                    <td>{% if factura.carta_porte %}<a href="{% url 'carta_porte_detalle' factura.carta_porte.pk %}">{{ factura.carta_porte }}</a>{% else %}Sin Carta Porte{% endif %}</td>
+                    <td>{{ factura.total }}</td>
+                    <td><span class="status-{{ factura.semaforo }}">{{ factura.estado }}</span></td>
+                    <td>{{ factura.uuid|default:"" }}</td>
+                    <td><a href="{% url 'facturacion_detalle' factura.pk %}">Ver</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8">Sin facturas registradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

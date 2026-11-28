@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Eliminar registro</h1>
+
+<section class="panel">
+    <p>¿Seguro que deseas eliminar este registro?</p>
+    <p><strong>{{ objeto }}</strong></p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Sí, eliminar</button>
+        <a class="button" href="{% url 'catalogo_detalle' catalogo objeto.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

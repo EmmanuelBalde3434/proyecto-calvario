@@ -1,0 +1,116 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+{% if catalogo == 'operadores' %}
+<style>
+    .operador-form {
+        --op-blue: #0b4fd8;
+        --op-blue-dark: #08246b;
+        --op-yellow: #ffc400;
+        --op-red: #dc001b;
+        --op-white: #ffffff;
+        --op-line: #d8e4f5;
+        --op-ink: #07172d;
+    }
+    .operador-form-hero {
+        background: linear-gradient(135deg, var(--op-blue-dark), var(--op-blue));
+        border-bottom: 7px solid var(--op-yellow);
+        border-radius: 14px;
+        box-shadow: 0 22px 54px rgba(8, 36, 107, .20);
+        color: var(--op-white);
+        margin-bottom: 18px;
+        padding: 24px;
+    }
+    .operador-form-hero h1 {
+        color: var(--op-white);
+        margin: 0 0 6px;
+    }
+    .operador-form-hero p {
+        color: #dbeafe;
+        margin: 0;
+    }
+    .operador-form-panel {
+        background: var(--op-white);
+        border: 1px solid var(--op-line);
+        border-top: 6px solid var(--op-blue);
+        border-radius: 14px;
+        box-shadow: 0 18px 44px rgba(8, 36, 107, .12);
+        padding: 22px;
+    }
+    .operador-form-panel form {
+        display: grid;
+        gap: 0 18px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .operador-form-panel form p {
+        margin: 0 0 12px;
+    }
+    .operador-form-panel form p:has(textarea),
+    .operador-form-panel form p:has(input[type="file"]),
+    .operador-form-actions {
+        grid-column: 1 / -1;
+    }
+    .operador-form-panel label {
+        color: var(--op-blue-dark);
+    }
+    .operador-form-panel input,
+    .operador-form-panel select,
+    .operador-form-panel textarea {
+        border-color: #b9c9e2;
+    }
+    .operador-form-panel input:focus,
+    .operador-form-panel select:focus,
+    .operador-form-panel textarea:focus {
+        border-color: var(--op-blue);
+        box-shadow: 0 0 0 4px rgba(11, 79, 216, .14);
+    }
+    .operador-form-actions {
+        border-top: 1px solid var(--op-line);
+        margin-top: 8px;
+        padding-top: 16px;
+    }
+    .operador-form-actions button {
+        background: var(--op-blue);
+        box-shadow: none;
+    }
+    .operador-form-actions .button {
+        background: var(--op-red);
+        box-shadow: none;
+    }
+    @media (max-width: 760px) {
+        .operador-form-panel form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="operador-form">
+    <section class="operador-form-hero">
+        <h1>{{ titulo }}</h1>
+        <p>Captura datos de contacto, documentos, estado operativo y acceso del operador.</p>
+    </section>
+
+    <section class="operador-form-panel">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="operador-form-actions">
+                <button type="submit">Guardar</button>
+                <a class="button" href="{% url 'catalogo_lista' catalogo %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% else %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'catalogo_lista' catalogo %}">Cancelar</a>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Catalogos de facturacion</h1>
+<p>
+    <a class="button" href="{% url 'facturacion_lista' %}">Facturas</a>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<section class="module-grid">
+    {% for tarjeta in tarjetas %}
+        <a class="module-card" href="{{ tarjeta.url }}">
+            <h2>{{ tarjeta.titulo }}</h2>
+            <p>{{ tarjeta.descripcion }}</p>
+        </a>
+    {% endfor %}
+</section>
+{% endblock %}

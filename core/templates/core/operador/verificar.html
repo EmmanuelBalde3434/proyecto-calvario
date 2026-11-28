@@ -1,0 +1,13 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Verificar viaje</h2>
+    <p class="muted">Ingresa el código que recibiste en el aviso del viaje.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Verificar código</button>
+    </form>
+</div>
+{% endblock %}

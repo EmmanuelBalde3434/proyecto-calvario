@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<p>
+    <a class="button" href="{% url 'programacion_recolecta_asignaciones_importar' %}">Importar asignaciones</a>
+    <a class="button" href="{% url 'programacion_recolecta_asignaciones_exportar' %}">Exportar asignaciones</a>
+</p>
+
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'programacion_recolecta_lista' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

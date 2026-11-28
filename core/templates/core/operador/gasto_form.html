@@ -1,0 +1,19 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Registrar gasto</h2>
+    <p class="muted">Solo reporta el gasto del viaje. Liquidaciones decidira si se aprueba, rechaza, queda pendiente o se paga al cierre.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card">
+        {{ form.as_p }}
+    </div>
+    <div class="card actions">
+        <button class="success" type="submit">Guardar gasto</button>
+        <a class="button secondary" href="{% url 'operador_viaje_bitacora' programacion.pk %}">Volver</a>
+    </div>
+</form>
+{% endblock %}

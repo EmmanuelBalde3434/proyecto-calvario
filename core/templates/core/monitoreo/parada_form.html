@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <h2>{{ ruta }}</h2>
+    <p>Captura las coordenadas de la parada autorizada. El radio define la zona permitida para detenerse.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar parada</button>
+        <a class="button" href="{% url 'monitoreo_ruta_editar' ruta.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

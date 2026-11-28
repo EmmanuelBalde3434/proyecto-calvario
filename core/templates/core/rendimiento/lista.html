@@ -1,0 +1,124 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Rendimiento</h1>
+<p>
+    <a class="button" href="{% url 'rendimiento_exportar' %}">Exportar Excel</a>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<style>
+    .th-diesel { background: #f6b700; }
+    .th-ecm { background: #4f8fd1; color: #fff; }
+    .th-general { background: #e8edf5; }
+    .th-diff { background: #fff4c7; color: #08246b; }
+    .th-nomina { background: #dc001b; color: #fff; }
+    .num { text-align: right; white-space: nowrap; }
+    .money { color: #b00018; font-weight: 800; }
+    .bonus { color: #08743a; font-weight: 800; }
+</style>
+
+<section class="panel">
+    <h2>Cargas Diesel + lecturas ECM</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th class="th-general">Fecha</th>
+                    <th class="th-general">Unidad</th>
+                    <th class="th-general">Nombre del operador</th>
+                    <th class="th-general">Destino</th>
+                    <th class="th-general">Tipo viaje</th>
+                    <th class="th-diesel">Litros cargados Diesel</th>
+                    <th class="th-diesel">KM anterior</th>
+                    <th class="th-diesel">KM actual</th>
+                    <th class="th-diesel">KM recorridos Diesel</th>
+                    <th class="th-diesel">Litros foraneos</th>
+                    <th class="th-diesel">Ticket foraneo</th>
+                    <th class="th-diesel">Litros fisicos totales</th>
+                    <th class="th-ecm">Kms recorridos lectura</th>
+                    <th class="th-ecm">Litros consumidos lectura</th>
+                    <th class="th-ecm">Kms acum. odometro</th>
+                    <th class="th-ecm">Rendimiento lectura</th>
+                    <th class="th-diesel">Kms recorridos fisico</th>
+                    <th class="th-diesel">Litros consumidos fisico</th>
+                    <th class="th-diesel">Rendimiento fisico</th>
+                    <th class="th-diff">Dif. kms lectura vs fisico</th>
+                    <th class="th-diff">Dif. litros lectura vs fisico</th>
+                    <th class="th-diff">Tolerancia litros</th>
+                    <th class="th-diff">Tolerancia %</th>
+                    <th class="th-diff">Tolerancia total</th>
+                    <th class="th-nomina">Litros faltantes cobrables</th>
+                    <th class="th-nomina">Precio litro</th>
+                    <th class="th-nomina">Descuento nomina</th>
+                    <th class="th-nomina">Bono nomina</th>
+                    <th class="th-ecm">MAX RPM</th>
+                    <th class="th-ecm">Cantidad frenadas</th>
+                    <th class="th-ecm">Velocidad maxima</th>
+                    <th class="th-ecm">Frenadas panico</th>
+                    <th class="th-ecm">Tiempo exc. vel.</th>
+                    <th class="th-ecm">% tiempo exc. vel.</th>
+                    {% if puede_editar %}<th class="th-general">Acciones</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in filas %}
+                    <tr>
+                        <td>{{ fila.fecha }}</td>
+                        <td>{{ fila.unidad }}</td>
+                        <td>{{ fila.operador }}</td>
+                        <td>{{ fila.destino }}</td>
+                        <td>{{ fila.tipo_viaje }}</td>
+                        <td class="num">{{ fila.litros_cargados|default:"Pendiente Diesel" }}</td>
+                        <td class="num">{{ fila.km_anterior|default:"" }}</td>
+                        <td class="num">{{ fila.km_actual|default:"" }}</td>
+                        <td class="num">{{ fila.km_recorridos|default:"" }}</td>
+                        <td class="num">{{ fila.litros_foraneos|default:"" }}</td>
+                        <td>{{ fila.ticket_foraneo|default:"" }}</td>
+                        <td class="num">{{ fila.litros_totales_fisico|default:"" }}</td>
+                        <td class="num">{{ fila.km_recorridos_lectura|default:"" }}</td>
+                        <td class="num">{{ fila.litros_consumidos_lectura|default:"" }}</td>
+                        <td class="num">{{ fila.kms_acumulados_odometro|default:"" }}</td>
+                        <td class="num">{{ fila.rendimiento_lectura|floatformat:2|default:"" }}</td>
+                        <td class="num">{{ fila.kms_recorridos_fisico|default:"" }}</td>
+                        <td class="num">{{ fila.litros_consumidos_fisico|default:"" }}</td>
+                        <td class="num">{{ fila.rendimiento_fisico|floatformat:2|default:"" }}</td>
+                        <td class="num">{{ fila.diferencia_kms_lectura_fisico|floatformat:2|default:"" }}</td>
+                        <td class="num">{{ fila.diferencia_litros_lectura_fisico|floatformat:2|default:"" }}</td>
+                        <td class="num">{{ fila.tolerancia_litros|default:"" }}</td>
+                        <td class="num">{{ fila.tolerancia_porcentaje|default:"" }}</td>
+                        <td class="num">{{ fila.tolerancia_litros_total|floatformat:2|default:"" }}</td>
+                        <td class="num money">{{ fila.litros_faltantes_cobrables|floatformat:2|default:"" }}</td>
+                        <td class="num">{{ fila.precio_combustible_litro|default:"" }}</td>
+                        <td class="num money">{{ fila.descuento_nomina|floatformat:2|default:"" }}</td>
+                        <td class="num bonus">{{ fila.premio_nomina|floatformat:2|default:"" }}</td>
+                        <td class="num">{{ fila.max_rpm|default:"" }}</td>
+                        <td class="num">{{ fila.cantidad_frenadas|default:"" }}</td>
+                        <td class="num">{{ fila.velocidad_maxima|default:"" }}</td>
+                        <td class="num">{{ fila.frenadas_panico|default:"" }}</td>
+                        <td>{{ fila.tiempo_exceso_velocidad|default:"" }}</td>
+                        <td class="num">{{ fila.porcentaje_tiempo_exceso_velocidad|default:"" }}</td>
+                        {% if puede_editar %}
+                            <td>
+                                {% if fila.carga_id %}
+                                    <a href="{% url 'rendimiento_editar' fila.carga_id %}">Ajustar externos</a><br>
+                                {% endif %}
+                                {% if fila.ecm %}
+                                    <a href="{% url 'ecm_lista' %}">Ver ECM</a>
+                                {% elif fila.programacion_id %}
+                                    <span style="color:#b45309;">Pendiente captura en ECM</span>
+                                {% endif %}
+                                {% if not fila.carga_id %}
+                                    <br><span style="color:#b45309;">Pendiente carga Estacion Diesel</span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="35">No hay viajes ni cargas Diesel para calcular rendimiento.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

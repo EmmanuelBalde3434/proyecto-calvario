@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="wide-panel">
+    <h1>Parámetros Generales</h1>
+    <p>Datos fiscales, domicilio, timbrado y logo de la empresa para Facturación y Carta Porte.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+                <label>
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}<small>{{ field.errors|striptags }}</small>{% endif %}
+                </label>
+            {% endfor %}
+        </div>
+        {% if empresa.logo %}
+            <p><strong>Logo actual:</strong></p>
+            <img src="{{ empresa.logo.url }}" alt="{{ empresa }}" style="max-width:180px; max-height:120px;">
+        {% endif %}
+        <p>
+            <button type="submit">Grabar</button>
+            <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+        </p>
+    </form>
+</section>
+{% endblock %}

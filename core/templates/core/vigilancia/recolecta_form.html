@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <h2>Recolecta</h2>
+    <p><strong>Fecha:</strong> {{ programacion.fecha_programacion }}</p>
+    <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+    <p><strong>Remolque:</strong> {{ programacion.remolque }}</p>
+    <p><strong>Dolly:</strong> {{ programacion.dolly|default:'' }}</p>
+    <p><strong>Operador:</strong> {{ programacion.operador }}</p>
+</section>
+
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'vigilancia_recolecta_detalle' programacion.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

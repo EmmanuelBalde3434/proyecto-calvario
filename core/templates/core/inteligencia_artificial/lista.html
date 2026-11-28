@@ -1,0 +1,249 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Inteligencia Artificial</h1>
+
+<div class="actions">
+  <form method="post" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit">Generar alertas</button>
+  </form>
+  <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</div>
+
+<div class="card">
+  <h2>Resumen inteligente</h2>
+  <div class="summary-grid">
+    <div><strong>{{ resumen.ventas_pendientes }}</strong><br>Ventas con remolque pendientes de unidad</div>
+    <div><strong>{{ resumen.alertas_calculadas }}</strong><br>Alertas detectadas ahora</div>
+    <div><strong>{{ resumen.alertas_activas }}</strong><br>Alertas IA activas</div>
+    <div><strong>{{ resumen.viajes_activos }}</strong><br>Viajes activos</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Consulta rápida del ERP</h2>
+  <form method="get">
+    <input type="text" name="q" value="{{ consulta }}" placeholder="Buscar cliente, operador, unidad, remolque o destino">
+    <button type="submit">Consultar</button>
+  </form>
+  {% if consulta %}
+    {% for bloque in resultados_busqueda %}
+      <h3>{{ bloque.modulo }}</h3>
+      <ul>
+        {% for resultado in bloque.resultados %}
+          <li>{{ resultado }}</li>
+        {% empty %}
+          <li>Sin resultados.</li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Jefe de trafico IA: programacion paso a paso</h2>
+  {% for rec in recomendaciones %}
+    <div class="ia-recommendation">
+      <div class="ia-head">
+        <div>
+          <h3>{{ rec.venta.cliente }} - {{ rec.venta.destino }}</h3>
+          <p>
+            Venta con remolque asignado. Tipo sugerido:
+            <strong>{{ rec.tipo_viaje }}</strong>
+            {% if rec.categoria %}| Categoria destino: <strong>{{ rec.categoria }}</strong>{% endif %}
+          </p>
+        </div>
+        <div class="ia-actions">
+          <a class="button" href="{% url 'programacion_unidades_desde_remolque' rec.programacion_remolque.pk %}">Programar con esta guia</a>
+          {% if rec.unidades and rec.operadores and rec.alertas|length == 0 %}
+            <form method="post" action="{% url 'programacion_unidades_aplicar_ia' rec.programacion_remolque.pk %}">
+              {% csrf_token %}
+              <button type="submit">Confirmar sugerencia IA y avisar operador</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ia-decision">
+        <strong>Recomendacion directa:</strong>
+        Unidad:
+        {% if rec.unidades %}{{ rec.unidades.0 }}{% else %}por definir{% endif %},
+        Operador:
+        {% if rec.operadores %}{{ rec.operadores.0.operador }}{% else %}por definir{% endif %}
+        {% if rec.tipo_viaje == 'Full' %},
+          Dolly:
+          {% if rec.dollys %}{{ rec.dollys.0 }}{% else %}por definir{% endif %}
+        {% endif %}
+      </div>
+
+      <div class="ia-steps">
+        {% for paso in rec.pasos %}
+          <div class="ia-step">
+            <span class="badge">{{ paso.estado }}</span>
+            <h4>{{ paso.titulo }}</h4>
+            <p>{{ paso.detalle }}</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if rec.alertas %}
+        <div class="ia-alerts">
+          {% for alerta in rec.alertas %}
+            <span class="badge badge-danger">{{ alerta }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>No hay ventas con remolque pendientes de unidad.</p>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Recomendaciones para Programación Unidades y Operadores</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Venta</th>
+          <th>Destino</th>
+          <th>Tipo sugerido</th>
+          <th>Unidades compatibles</th>
+          <th>Operadores compatibles</th>
+          <th>Dollys</th>
+          <th>Alertas</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in recomendaciones %}
+          <tr>
+            <td>{{ rec.venta.cliente }}</td>
+            <td>{{ rec.venta.destino }}</td>
+            <td>{{ rec.tipo_viaje }} / {{ rec.categoria }}</td>
+            <td>
+              {% for unidad in rec.unidades %}
+                {{ unidad }}<br>
+              {% empty %}
+                Sin opción
+              {% endfor %}
+            </td>
+            <td>
+              {% for item in rec.operadores %}
+                {{ item.operador }}<br><small>{{ item.motivo }}</small><br>
+              {% empty %}
+                Sin opción
+              {% endfor %}
+            </td>
+            <td>
+              {% for dolly in rec.dollys %}
+                {{ dolly }}<br>
+              {% empty %}
+                {% if rec.tipo_viaje == 'Full' %}Sin opción{% else %}No aplica{% endif %}
+              {% endfor %}
+            </td>
+            <td>
+              {% for alerta in rec.alertas %}
+                <span class="badge badge-danger">{{ alerta }}</span><br>
+              {% empty %}
+                <span class="badge badge-success">Viable</span>
+              {% endfor %}
+            </td>
+            <td>
+              <a href="{% url 'programacion_unidades_desde_remolque' rec.programacion_remolque.pk %}">Programar</a>
+              {% if rec.unidades and rec.operadores and rec.alertas|length == 0 %}
+                <form method="post" action="{% url 'programacion_unidades_aplicar_ia' rec.programacion_remolque.pk %}" style="margin-top:8px;">
+                  {% csrf_token %}
+                  <button type="submit">Aplicar IA y avisar</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8">No hay ventas con remolque pendientes de unidad.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Alertas detectadas</h2>
+  <ul>
+    {% for alerta in alertas_calculadas %}
+      <li><strong>{{ alerta.prioridad }}</strong> - {{ alerta.modulo }} / {{ alerta.responsable }}: {{ alerta.mensaje }}</li>
+    {% empty %}
+      <li>No hay alertas críticas detectadas.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Alertas IA guardadas</h2>
+  <ul>
+    {% for alerta in alertas_guardadas %}
+      <li>{{ alerta.fecha_creacion }} - <strong>{{ alerta.prioridad }}</strong> - {{ alerta.modulo }}: {{ alerta.mensaje }}</li>
+    {% empty %}
+      <li>No hay alertas IA guardadas.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<style>
+  .ia-recommendation {
+    border: 1px solid #d8e0ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 14px 0;
+    background: #fbfdff;
+  }
+  .ia-head {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .ia-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .ia-actions form {
+    margin: 0;
+  }
+  .ia-head h3 {
+    margin: 0 0 6px;
+  }
+  .ia-decision {
+    background: #eaf7ef;
+    border-left: 5px solid #149447;
+    padding: 12px;
+    margin: 12px 0;
+  }
+  .ia-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .ia-step {
+    background: #fff;
+    border: 1px solid #e1e7ef;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .ia-step h4 {
+    margin: 8px 0;
+  }
+  .ia-step p {
+    margin: 0;
+  }
+  .ia-alerts {
+    margin-top: 12px;
+  }
+</style>
+{% endblock %}

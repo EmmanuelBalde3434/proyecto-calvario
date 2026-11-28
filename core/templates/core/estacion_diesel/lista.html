@@ -1,0 +1,168 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Estacion Diesel</h1>
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'estacion_diesel_nueva' %}">Nueva carga</a>
+    {% endif %}
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+{% if puede_editar %}
+<section class="panel">
+    <h2>Viajes programados por cargar combustible</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Remolque 1</th>
+                    <th>Remolque 2</th>
+                    <th>Dolly</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for programacion in viajes_programados %}
+                    <tr>
+                        <td>{{ programacion.fecha_programacion }}</td>
+                        <td>{{ programacion.unidad }}</td>
+                        <td>{{ programacion.operador }}</td>
+                        <td>{{ programacion.programacion_remolque.venta.destino }}</td>
+                        <td>{{ programacion.programacion_remolque.remolque_1|default:programacion.programacion_remolque.remolque }}</td>
+                        <td>{{ programacion.programacion_remolque.remolque_2 }}</td>
+                        <td>{{ programacion.dolly }}</td>
+                        <td><a href="{% url 'estacion_diesel_nueva' %}?programacion={{ programacion.pk }}&movimiento=Salida%20de%20viaje">Registrar carga</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">No hay viajes activos para carga.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Unidades llegadas por vigilancia</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha regreso</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Remolque 1</th>
+                    <th>Remolque 2</th>
+                    <th>Dolly</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registro in llegadas_vigilancia %}
+                    <tr>
+                        <td>{{ registro.fecha_regreso }}</td>
+                        <td>{{ registro.programacion_unidad.unidad }}</td>
+                        <td>{{ registro.programacion_unidad.operador }}</td>
+                        <td>{{ registro.programacion_unidad.programacion_remolque.venta.destino }}</td>
+                        <td>{{ registro.programacion_unidad.programacion_remolque.remolque_1|default:registro.programacion_unidad.programacion_remolque.remolque }}</td>
+                        <td>{{ registro.programacion_unidad.programacion_remolque.remolque_2 }}</td>
+                        <td>{{ registro.programacion_unidad.dolly }}</td>
+                        <td><a href="{% url 'estacion_diesel_nueva' %}?programacion={{ registro.programacion_unidad.pk }}&movimiento=Llegada%20de%20viaje">Registrar carga regreso</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">No hay llegadas confirmadas por vigilancia.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="panel">
+    <h2>Registros de carga</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Movimiento</th>
+                    <th>Area</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Litros cargados</th>
+                    <th>KM anterior</th>
+                    <th>KM actual</th>
+                    <th>KM recorridos</th>
+                    <th>Llanta auxiliar</th>
+                    <th>Golpes</th>
+                    <th>Tablones</th>
+                    <th>Devolucion / producto</th>
+                    <th>Documentos</th>
+                    <th>Documentos especificos</th>
+                    <th>Respuesta operador</th>
+                    <th>Usuario</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for carga in cargas %}
+                    <tr>
+                        <td>{{ carga.fecha_hora }}</td>
+                        <td>{{ carga.tipo_movimiento }}</td>
+                        <td>{% if carga.area == 'Otra' %}{{ carga.otra_area }}{% else %}{{ carga.area }}{% endif %}</td>
+                        <td>{{ carga.unidad }}</td>
+                        <td>{{ carga.operador }}</td>
+                        <td>{{ carga.destino }}</td>
+                        <td>{{ carga.litros_cargados|default:"" }}</td>
+                        <td>{{ carga.km_anterior|default:"Sin KM" }}</td>
+                        <td>{{ carga.km_actual }}</td>
+                        <td>{{ carga.km_recorridos|default:"" }}</td>
+                        <td>{% if carga.llanta_auxiliar %}Si{% else %}No{% endif %}</td>
+                        <td>
+                            {% if carga.tiene_golpes %}
+                                Si
+                                {% if carga.golpes_unidad %}<br>Unidad{% endif %}
+                                {% if carga.golpes_remolque %}<br>Remolque{% endif %}
+                                {% if carga.golpes_dolly %}<br>Dolly{% endif %}
+                                {% if carga.descripcion_golpes %}<br>{{ carga.descripcion_golpes }}{% endif %}
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if carga.tablones_faltantes %}
+                                Faltan {{ carga.cantidad_tablones_faltantes|default:"" }}
+                            {% else %}
+                                Completo
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if carga.trae_producto_devolucion %}
+                                {{ carga.descripcion_producto_devolucion|default:"Trae producto de devolucion" }}
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+                        <td>{% if carga.documentos_entregados %}Entregados{% else %}No entregados{% endif %}</td>
+                        <td>
+                            {% if carga.documentos_unidad %}Unidad / Torton<br>{% endif %}
+                            {% if carga.documentos_remolque_1 %}Remolque 1: {{ carga.documentos_remolque_1 }}<br>{% endif %}
+                            {% if carga.documentos_remolque_2 %}Remolque 2: {{ carga.documentos_remolque_2 }}<br>{% endif %}
+                            {% if carga.documentos_dolly %}Dolly: {{ carga.documentos_dolly }}{% endif %}
+                        </td>
+                        <td>{{ carga.estado_documentos_operador }}</td>
+                        <td>{{ carga.usuario_registro|default:"" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="18">No hay registros de diesel.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

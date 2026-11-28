@@ -1,0 +1,195 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .ia-admin-shell {
+    max-width: 1100px;
+  }
+  .ia-admin-chat {
+    background: #101827;
+    border-radius: 16px;
+    color: #e5edff;
+    padding: 16px;
+  }
+  .ia-admin-chat h1,
+  .ia-admin-chat h2 {
+    color: #fff;
+  }
+  .ia-admin-chat .module {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .ia-admin-chat .module h2 {
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+  .ia-admin-chat textarea,
+  .ia-admin-chat select {
+    border-radius: 8px;
+    width: 100%;
+  }
+  .ia-message {
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    padding: 12px 0;
+  }
+  .ia-message:last-child {
+    border-bottom: 0;
+  }
+  .ia-question {
+    background: #1f3a8a;
+    border-radius: 12px;
+    color: #fff;
+    margin: 0 0 8px auto;
+    max-width: 78%;
+    padding: 10px 12px;
+  }
+  .ia-answer {
+    background: #f8fafc;
+    border-radius: 12px;
+    color: #111827;
+    margin: 0 auto 0 0;
+    max-width: 88%;
+    padding: 12px;
+    white-space: pre-wrap;
+  }
+  .ia-compact #header,
+  .ia-compact .breadcrumbs,
+  .ia-compact #nav-sidebar {
+    display: none !important;
+  }
+  .ia-compact #content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .ia-compact .ia-admin-shell {
+    max-width: none;
+  }
+  .ia-compact .ia-admin-chat {
+    border-radius: 0;
+    min-height: 560px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="ia-admin-shell {% if compacto %}ia-compact{% endif %}">
+  <div class="ia-admin-chat">
+  {% if not compacto %}
+  <h1>Asistente IA Admin</h1>
+  <p class="help">
+    Pregunta sobre usuarios, grupos, permisos, programacion, operadores, costos, nomina,
+    rendimiento o uso del ERP. Para modulos nuevos, pestanas, acciones o plantillas crea una propuesta
+    segura y espera aprobacion antes de ejecutar.
+  </p>
+  {% else %}
+  <h2>Asistente IA Admin</h2>
+  {% endif %}
+
+  {% if not compacto %}
+  <div class="module" style="margin-bottom: 18px;">
+    <h2>Resumen actual del ERP</h2>
+    <div style="padding: 12px 16px;">
+      <p>
+        Viajes activos: <strong>{{ resumen.programaciones_unidad_activas }}</strong> |
+        Unidades disponibles: <strong>{{ resumen.unidades_disponibles }}</strong> |
+        Remolques disponibles: <strong>{{ resumen.remolques_disponibles }}</strong> |
+        Dollys disponibles: <strong>{{ resumen.dollys_disponibles }}</strong> |
+        Operadores disponibles: <strong>{{ resumen.operadores_disponibles }}</strong> |
+        Operadores bloqueados: <strong>{{ resumen.operadores_bloqueados }}</strong>
+      </p>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="module" style="margin-bottom: 18px;">
+    <h2>Pregunta rapida</h2>
+    <form method="post" style="padding: 16px;">
+      {% csrf_token %}
+      <div class="form-row">
+        <label for="tipo_consulta">Tipo de consulta:</label>
+        <select name="tipo_consulta" id="tipo_consulta">
+          {% for value, label in tipos_consulta %}
+            <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="pregunta">Pregunta:</label>
+        <textarea name="pregunta" id="pregunta" rows="5" style="width: 100%;" placeholder="Ejemplo: Como configuro permisos para que Ventas no vea Programacion?"></textarea>
+      </div>
+      {% if not compacto %}
+      <div class="form-row">
+        <label for="destinatario_usuario">Usuario destino opcional:</label>
+        <select name="destinatario_usuario" id="destinatario_usuario">
+          <option value="">---------</option>
+          {% for usuario in usuarios %}
+            <option value="{{ usuario.pk }}">{{ usuario.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="destinatario_operador">Operador destino opcional:</label>
+        <select name="destinatario_operador" id="destinatario_operador">
+          <option value="">---------</option>
+          {% for operador in operadores %}
+            <option value="{{ operador.pk }}">{{ operador.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="mensaje_para_destinatario">Mensaje opcional para usuario u operador:</label>
+        <textarea name="mensaje_para_destinatario" id="mensaje_para_destinatario" rows="3" style="width: 100%;" placeholder="Mensaje que quieres dejar registrado como alerta IA."></textarea>
+      </div>
+      {% endif %}
+      <div class="submit-row">
+        <input type="submit" value="Preguntar" class="default">
+        {% if not compacto %}
+          <a class="button" href="{% url 'admin:index' %}">Regresar al Admin</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  {% if propuestas_modulos %}
+  <div class="module" style="margin-bottom: 18px;">
+    <h2>Propuestas IA recientes</h2>
+    <div style="padding: 12px 16px;">
+      {% for propuesta in propuestas_modulos %}
+        <div class="ia-message">
+          <p style="margin: 0 0 6px;">
+            <strong>{{ propuesta.nombre_modulo }}</strong>
+            <span style="color: #cbd5ff;">- {{ propuesta.estado }}</span>
+          </p>
+          <div class="ia-answer">{{ propuesta.vista_previa }}</div>
+          <p style="margin: 8px 0 0;">
+            <a class="button" href="{% url 'admin:core_propuestamoduloia_change' propuesta.pk %}">Revisar propuesta</a>
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="module">
+    <h2>Conversacion reciente</h2>
+    {% for consulta in consultas %}
+      <div class="ia-message">
+        <div class="ia-question">
+          <strong>{{ consulta.tipo_consulta }}</strong><br>
+          {{ consulta.pregunta }}
+        </div>
+        {% if consulta.mensaje_para_destinatario %}
+          <p><strong>Mensaje registrado:</strong> {{ consulta.mensaje_para_destinatario }}</p>
+        {% endif %}
+        <div class="ia-answer">{{ consulta.respuesta }}</div>
+      </div>
+    {% empty %}
+      <div style="padding: 14px 16px;">Todavia no hay consultas.</div>
+    {% endfor %}
+  </div>
+  </div>
+</div>
+{% endblock %}

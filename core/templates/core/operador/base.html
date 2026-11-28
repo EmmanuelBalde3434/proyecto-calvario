@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portal de Operadores</title>
+    <style>
+        body {
+            background: #fff4c7;
+            color: #152033;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        header {
+            background: #08246b;
+            color: white;
+            padding: 16px;
+        }
+        header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+        header a {
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .top-links {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .link-button {
+            background: transparent;
+            border: 0;
+            color: white;
+            cursor: pointer;
+            display: inline;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 0;
+            width: auto;
+        }
+        main {
+            margin: 0 auto;
+            max-width: 760px;
+            padding: 16px;
+        }
+        .card {
+            background: white;
+            border: 1px solid #dbe3ef;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(8, 36, 107, 0.08);
+            margin-bottom: 14px;
+            padding: 16px;
+        }
+        .actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .button,
+        button {
+            background: #0c5ce8;
+            border: 0;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 13px 16px;
+            text-align: center;
+            text-decoration: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .button.success,
+        button.success {
+            background: #159447;
+        }
+        .button.danger,
+        button.danger {
+            background: #dc001b;
+        }
+        .button.secondary {
+            background: #102033;
+        }
+        .button.warning {
+            background: #f4b400;
+            color: #102033;
+        }
+        .button.light {
+            background: #e8eef7;
+            color: #102033;
+        }
+        .profile-card {
+            background: linear-gradient(135deg, #ffffff, #eef5ff);
+        }
+        .profile-head {
+            align-items: center;
+            display: grid;
+            gap: 14px;
+            grid-template-columns: 84px 1fr;
+        }
+        .avatar {
+            align-items: center;
+            background: #dbeafe;
+            border-radius: 22px;
+            color: #08246b;
+            display: flex;
+            font-size: 28px;
+            font-weight: bold;
+            height: 84px;
+            justify-content: center;
+            overflow: hidden;
+            width: 84px;
+        }
+        .avatar img,
+        .license-photo img {
+            height: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+        .license-photo {
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+            border-radius: 12px;
+            height: 130px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .stats {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .stat {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .stat strong {
+            display: block;
+            font-size: 20px;
+        }
+        .stat span {
+            color: #526070;
+            font-size: 13px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 10px 0 6px;
+        }
+        input,
+        textarea {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            padding: 12px;
+            width: 100%;
+        }
+        .status {
+            border-radius: 999px;
+            display: inline-block;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 5px 10px;
+        }
+        .status-pendiente { background: #fff0c2; color: #8a5a00; }
+        .status-aceptado { background: #dff4e7; color: #0f7a35; }
+        .status-rechazado { background: #ffe0e4; color: #b00018; }
+        .status-aprobado { background: #dff4e7; color: #0f7a35; }
+        .status-vencida { background: #ffe0e4; color: #b00018; }
+        .status-por { background: #fff0c2; color: #8a5a00; }
+        .quick-check {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            padding: 12px;
+        }
+        .quick-check-options {
+            display: grid;
+            gap: 8px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            list-style: none;
+            margin: 10px 0;
+            padding: 0;
+        }
+        .quick-check-options label {
+            background: #eef5ff;
+            border-radius: 10px;
+            margin: 0;
+            padding: 10px;
+            text-align: center;
+        }
+        .quick-check-options input {
+            margin-right: 6px;
+            width: auto;
+        }
+        .muted {
+            color: #64748b;
+            font-size: 14px;
+        }
+        .messages {
+            list-style: none;
+            margin: 0 0 14px;
+            padding: 0;
+        }
+        .messages li {
+            background: #fff8d8;
+            border: 1px solid #f0d36a;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            padding: 10px;
+        }
+        .data-grid {
+            display: grid;
+            gap: 10px;
+        }
+        .data-row strong {
+            display: block;
+            font-size: 13px;
+            color: #526070;
+        }
+        .data-row span {
+            display: block;
+            margin-top: 2px;
+        }
+        pre {
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            overflow: auto;
+            padding: 12px;
+            white-space: pre-wrap;
+        }
+        .erp-sirena-stack {
+            position: fixed;
+            right: 14px;
+            top: 98px;
+            width: min(430px, calc(100vw - 28px));
+            z-index: 9999;
+        }
+        .erp-sirena {
+            animation: sosGlow 1.8s ease-in-out infinite;
+            background:
+                linear-gradient(135deg, rgba(8, 36, 107, .98), rgba(12, 92, 232, .93)),
+                radial-gradient(circle at 100% 0%, rgba(220, 0, 27, .26), transparent 34%);
+            border: 1px solid rgba(255, 255, 255, .22);
+            border-left: 7px solid #dc001b;
+            border-radius: 18px;
+            box-shadow: 0 22px 52px rgba(8, 36, 107, .28);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        .erp-sirena-head {
+            align-items: center;
+            background: rgba(255, 255, 255, .08);
+            color: #fff;
+            display: flex;
+            font-weight: bold;
+            gap: 10px;
+            padding: 10px 12px;
+        }
+        .erp-sirena-head::before {
+            align-items: center;
+            background: #ffffff;
+            border-radius: 999px;
+            color: #dc001b;
+            content: "SOS";
+            display: inline-flex;
+            font-size: 12px;
+            font-weight: 900;
+            height: 34px;
+            justify-content: center;
+            width: 48px;
+        }
+        .erp-sirena-body {
+            color: #eef5ff;
+            padding: 14px;
+        }
+        .erp-sirena-body p {
+            line-height: 1.45;
+            margin: 0 0 12px;
+        }
+        .erp-sirena-meta {
+            color: #bcd0f7;
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .erp-sirena-actions {
+            display: grid;
+            gap: 8px;
+        }
+        .erp-sirena-actions button {
+            background: #ffffff;
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, .16);
+            color: #08246b;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 900;
+            min-height: 44px;
+            padding: 11px 14px;
+            width: 100%;
+        }
+        @keyframes sirenaPulse {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+        @keyframes sosGlow {
+            0%, 100% { box-shadow: 0 22px 52px rgba(8, 36, 107, .28); transform: translateY(0); }
+            50% { box-shadow: 0 24px 58px rgba(220, 0, 27, .22); transform: translateY(-1px); }
+        }
+        :root {
+            --op-navy: #08246b;
+            --op-blue: #0c5ce8;
+            --op-blue-soft: #eaf2ff;
+            --op-yellow: #ffc857;
+            --op-red: #dc001b;
+            --op-green: #12a75c;
+            --op-ink: #07172d;
+            --op-muted: #60718f;
+            --op-line: #dbe6f7;
+            --op-panel: rgba(255, 255, 255, .96);
+        }
+        body {
+            background:
+                radial-gradient(circle at 10% 0%, rgba(255, 200, 87, .30), transparent 26%),
+                radial-gradient(circle at 92% 8%, rgba(12, 92, 232, .18), transparent 28%),
+                linear-gradient(135deg, #f8fbff 0%, #eef5ff 52%, #fff7d9 100%);
+            color: var(--op-ink);
+            min-height: 100vh;
+        }
+        header {
+            background:
+                linear-gradient(135deg, rgba(8, 36, 107, .98), rgba(12, 92, 232, .88)),
+                radial-gradient(circle at 88% 10%, rgba(255, 200, 87, .36), transparent 28%);
+            border-bottom: 6px solid var(--op-yellow);
+            box-shadow: 0 18px 46px rgba(8, 36, 107, .26);
+            padding: 18px clamp(16px, 4vw, 34px);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        header h1 {
+            align-items: center;
+            display: flex;
+            font-size: clamp(22px, 3vw, 34px);
+            gap: 12px;
+            letter-spacing: 0;
+        }
+        header h1::before {
+            align-items: center;
+            background: #ffffff;
+            border-radius: 14px;
+            color: var(--op-blue);
+            content: "OP";
+            display: inline-flex;
+            font-size: 15px;
+            font-weight: 900;
+            height: 44px;
+            justify-content: center;
+            width: 48px;
+        }
+        .top-links {
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 14px;
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 8px;
+            width: fit-content;
+            max-width: 100%;
+        }
+        header a,
+        .link-button {
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            padding: 10px 12px;
+            transition: background .16s ease, color .16s ease, transform .16s ease;
+        }
+        header a:hover,
+        .link-button:hover {
+            background: #fff6df;
+            color: var(--op-navy);
+            transform: translateY(-1px);
+        }
+        .link-button {
+            height: 100%;
+            text-decoration: none;
+        }
+        main {
+            max-width: 1040px;
+            padding: 22px 16px 34px;
+        }
+        .card {
+            background: var(--op-panel);
+            border: 1px solid var(--op-line);
+            border-left: 7px solid var(--op-blue);
+            border-radius: 18px;
+            box-shadow: 0 18px 46px rgba(8, 36, 107, .12);
+            margin-bottom: 18px;
+            overflow: hidden;
+            padding: 22px;
+            position: relative;
+        }
+        .card::before {
+            background: linear-gradient(90deg, rgba(12, 92, 232, .16), rgba(255, 200, 87, .20), transparent);
+            content: "";
+            height: 5px;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        .card h2,
+        .card h3 {
+            color: var(--op-ink);
+            letter-spacing: 0;
+            margin-top: 0;
+        }
+        .card h2 {
+            font-size: clamp(24px, 3vw, 34px);
+        }
+        .card h3 {
+            font-size: 22px;
+        }
+        .muted {
+            color: var(--op-muted);
+            font-size: 15px;
+            line-height: 1.45;
+        }
+        .profile-card {
+            background:
+                linear-gradient(135deg, rgba(8, 36, 107, .96), rgba(12, 92, 232, .86)),
+                radial-gradient(circle at 90% 0%, rgba(255, 200, 87, .42), transparent 30%);
+            border-left-color: var(--op-yellow);
+            color: white;
+        }
+        .profile-card h2,
+        .profile-card .muted,
+        .profile-card .data-row strong,
+        .profile-card .data-row span {
+            color: white;
+        }
+        .avatar {
+            background: #ffffff;
+            border: 4px solid var(--op-yellow);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, .18);
+            color: var(--op-navy);
+        }
+        .stats {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+        .stat {
+            background:
+                linear-gradient(180deg, #ffffff, #f8fbff),
+                radial-gradient(circle at 100% 0%, rgba(12, 92, 232, .14), transparent 28%);
+            border: 1px solid var(--op-line);
+            border-radius: 16px;
+            box-shadow: 0 10px 26px rgba(8, 36, 107, .08);
+        }
+        .stat strong {
+            color: var(--op-blue);
+            font-size: 26px;
+        }
+        .stat span {
+            color: var(--op-muted);
+            font-weight: 700;
+        }
+        .data-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        .data-row {
+            background: #f8fbff;
+            border: 1px solid #e3ebf7;
+            border-radius: 14px;
+            margin: 8px 0;
+            padding: 12px;
+        }
+        .data-row strong {
+            color: var(--op-muted);
+            font-size: 12px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .data-row span {
+            color: var(--op-ink);
+            font-weight: 700;
+        }
+        .actions {
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        }
+        .button,
+        button {
+            background: linear-gradient(135deg, var(--op-blue), var(--op-navy));
+            border-radius: 13px;
+            box-shadow: 0 12px 28px rgba(12, 92, 232, .20);
+            min-height: 48px;
+            transition: filter .16s ease, transform .16s ease, box-shadow .16s ease;
+        }
+        .button:hover,
+        button:hover {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+            box-shadow: 0 16px 34px rgba(12, 92, 232, .24);
+        }
+        .button.success,
+        button.success {
+            background: linear-gradient(135deg, #18b96b, #0d7f40);
+        }
+        .button.danger,
+        button.danger {
+            background: linear-gradient(135deg, #ff3048, var(--op-red));
+        }
+        .button.secondary {
+            background: linear-gradient(135deg, #1b2c4a, #07172d);
+        }
+        .button.warning {
+            background: linear-gradient(135deg, #ffd36b, #ff9f1c);
+            color: #102033;
+        }
+        .button.light {
+            background: #eef5ff;
+            box-shadow: inset 0 0 0 1px #dbe6f7;
+            color: var(--op-navy);
+        }
+        .status {
+            border: 1px solid transparent;
+            box-shadow: 0 8px 18px rgba(8, 36, 107, .08);
+            margin: 4px 6px 4px 0;
+            padding: 7px 12px;
+        }
+        .status-pendiente,
+        .status-por {
+            background: #fff3ce;
+            border-color: #ffd98a;
+            color: #9a5a00;
+        }
+        .status-aceptado,
+        .status-aprobado {
+            background: #ddf8e9;
+            border-color: #9ee7bd;
+            color: #08743a;
+        }
+        .status-rechazado,
+        .status-vencida {
+            background: #ffe4e9;
+            border-color: #ffbac6;
+            color: #b00018;
+        }
+        input,
+        textarea {
+            background: #ffffff;
+            border-color: #c9d7eb;
+            border-radius: 13px;
+        }
+        input:focus,
+        textarea:focus {
+            border-color: var(--op-blue);
+            box-shadow: 0 0 0 4px rgba(12, 92, 232, .14);
+            outline: none;
+        }
+        .quick-check {
+            background: #ffffff;
+            border-color: var(--op-line);
+            border-radius: 16px;
+            box-shadow: 0 10px 24px rgba(8, 36, 107, .06);
+        }
+        .quick-check-options label {
+            background: #eef5ff;
+            border: 1px solid #dbe6f7;
+        }
+        .messages li {
+            background: #fff6df;
+            border-color: #ffdd8a;
+            border-radius: 14px;
+            box-shadow: 0 10px 24px rgba(255, 168, 0, .12);
+            font-weight: 800;
+        }
+        pre {
+            border-radius: 14px;
+        }
+        @media (max-width: 520px) {
+            header {
+                padding: 14px 12px;
+            }
+            .top-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: auto;
+            }
+            header a,
+            .link-button {
+                align-items: center;
+                display: flex;
+                justify-content: center;
+                min-height: 38px;
+                padding: 8px;
+                text-align: center;
+            }
+            main {
+                padding: 14px 10px 24px;
+            }
+            .card {
+                border-radius: 16px;
+                padding: 16px;
+            }
+            .profile-head,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Portal de Operadores</h1>
+        <div class="top-links">
+            <a href="{% url 'operador_inicio' %}">Inicio</a>
+            <a href="{% url 'operador_mis_viajes' %}">Mis viajes</a>
+            <a href="{% url 'operador_mi_informacion' %}">Mi informacion</a>
+            <a href="{% url 'operador_cambiar_contrasena' %}">Cambiar contrasena</a>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="link-button" type="submit">Cerrar sesion</button>
+            </form>
+        </div>
+        <div style="display:none;">
+            <a href="{% url 'operador_mis_viajes' %}">Mis viajes</a>
+            &nbsp;|&nbsp;
+            <a href="{% url 'operador_mi_informacion' %}">Mi información</a>
+        </div>
+    </header>
+    {% if notificaciones_erp %}
+        <div class="erp-sirena-stack">
+            {% for notificacion in notificaciones_erp %}
+                <div class="erp-sirena">
+                    <div class="erp-sirena-head">{{ notificacion.titulo }}</div>
+                    <div class="erp-sirena-body">
+                        <span class="erp-sirena-meta">{{ notificacion.modulo_destino|default:"ERP" }}</span>
+                        <p>{{ notificacion.mensaje }}</p>
+                        {% if notificacion.operador_destino %}
+                            <form class="erp-sirena-actions" method="post" action="{% url 'operador_notificacion_enterado' notificacion.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit">Enterado del mensaje</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <main>
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        (function () {
+            if (!navigator.geolocation || !window.fetch) return;
+
+            function cookie(name) {
+                var value = '; ' + document.cookie;
+                var parts = value.split('; ' + name + '=');
+                if (parts.length === 2) return parts.pop().split(';').shift();
+                return '';
+            }
+
+            var ultimoEnvio = 0;
+            function enviar(position) {
+                var ahora = Date.now();
+                if (ahora - ultimoEnvio < 60000) return;
+                ultimoEnvio = ahora;
+                fetch("{% url 'operador_ubicacion_actualizar' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': cookie('csrftoken')
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        latitud: position.coords.latitude,
+                        longitud: position.coords.longitude,
+                        precision: position.coords.accuracy,
+                        url: window.location.pathname
+                    })
+                }).catch(function () {});
+            }
+
+            navigator.geolocation.getCurrentPosition(enviar, function () {}, {
+                enableHighAccuracy: true,
+                maximumAge: 120000,
+                timeout: 10000
+            });
+            navigator.geolocation.watchPosition(enviar, function () {}, {
+                enableHighAccuracy: true,
+                maximumAge: 60000,
+                timeout: 15000
+            });
+        })();
+
+        (function () {
+            var stack = document.querySelector('.erp-sirena-stack');
+            if (!stack) return;
+            if (!stack.hasAttribute('data-auto-hide-ms')) return;
+            var ms = parseInt(stack.getAttribute('data-auto-hide-ms') || '180000', 10);
+            window.setTimeout(function () {
+                stack.style.display = 'none';
+            }, ms);
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Programacion Huamantla</h1>
+
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'programacion_huamantla_nueva' %}">Nueva programacion</a>
+    {% endif %}
+    <a class="button" href="{% url 'programacion_huamantla_exportar' %}">Exportar Excel</a>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<section class="panel">
+    <h2>Tolvas y remolques a Huamantla</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Operacion</th>
+                <th>Tipo viaje</th>
+                <th>Destino</th>
+                <th>Unidad</th>
+                <th>Tolva / remolque 1</th>
+                <th>Tolva / remolque 2</th>
+                <th>Dolly</th>
+                <th>Operador</th>
+                <th>Carga salida</th>
+                <th>Carga retorno</th>
+                <th>Estado</th>
+                <th>Aviso operador</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for programacion in programaciones %}
+                <tr>
+                    <td>{{ programacion.fecha_programacion }}</td>
+                    <td>{{ programacion.tipo_operacion }}</td>
+                    <td>{{ programacion.tipo_viaje }}</td>
+                    <td>{{ programacion.destino|default:'' }}</td>
+                    <td>{{ programacion.unidad }}</td>
+                    <td>{{ programacion.remolque_1 }}</td>
+                    <td>{{ programacion.remolque_2|default:'' }}</td>
+                    <td>{{ programacion.dolly|default:'' }}</td>
+                    <td>{{ programacion.operador }}</td>
+                    <td>{{ programacion.carga_salida }}</td>
+                    <td>{{ programacion.carga_retorno }}</td>
+                    <td>{{ programacion.estado_operativo }}</td>
+                    <td>
+                        {% if programacion.aviso_operador %}
+                            {{ programacion.aviso_operador.respuesta_operador }}
+                        {% else %}
+                            Sin aviso
+                        {% endif %}
+                    </td>
+                    <td><a href="{% url 'programacion_huamantla_detalle' programacion.pk %}">Ver</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="14">No hay programaciones Huamantla.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

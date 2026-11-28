@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Factura</h1>
+<p>
+    <a class="button" href="{% url 'facturacion_editar' factura.pk %}">Editar</a>
+    <a class="button" href="{% url 'facturacion_validar' factura.pk %}">Validar</a>
+    <a class="button" href="{% url 'facturacion_timbrar' factura.pk %}">Timbrar</a>
+    <a class="button" href="{% url 'facturacion_pdf' factura.pk %}">PDF</a>
+    <a class="button" href="{% url 'facturacion_xml' factura.pk %}">XML</a>
+    <a class="button" href="{% url 'facturacion_lista' %}">Volver</a>
+</p>
+
+<section class="panel">
+    <h2>Resumen</h2>
+    <p><strong>Viaje:</strong> {{ factura.programacion_unidad }}</p>
+    <p><strong>Cliente:</strong> {{ factura.razon_social|default:factura.cliente_fiscal }}</p>
+    <p><strong>RFC:</strong> {{ factura.rfc_cliente }}</p>
+    <p><strong>Carta Porte:</strong> {% if factura.carta_porte %}<a href="{% url 'carta_porte_detalle' factura.carta_porte.pk %}">{{ factura.carta_porte }}</a>{% else %}Sin Carta Porte{% endif %}</p>
+    <p><strong>Estado:</strong> <span class="status-{{ factura.semaforo }}">{{ factura.estado }}</span></p>
+    <p><strong>Subtotal:</strong> {{ factura.subtotal }} | <strong>IVA:</strong> {{ factura.iva }} | <strong>Total:</strong> {{ factura.total }}</p>
+    <p><strong>UUID:</strong> {{ factura.uuid }}</p>
+    {% if factura.error_timbrado %}<p><strong>Timbrado:</strong> {{ factura.error_timbrado }}</p>{% endif %}
+    {% if not timbrado_configurado %}<p><strong>Aviso:</strong> Timbrado no configurado. Configure proveedor fiscal/PAC.</p>{% endif %}
+</section>
+
+<section class="panel">
+    <h2>Faltantes</h2>
+    {% if faltantes %}
+        <ul>
+            {% for faltante in faltantes %}<li>{{ faltante }}</li>{% endfor %}
+        </ul>
+    {% else %}
+        <p>Sin faltantes internos detectados.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Conceptos</h2>
+    <table>
+        <thead><tr><th>Concepto</th><th>Descripcion</th><th>Cantidad</th><th>Precio</th><th>Importe</th></tr></thead>
+        <tbody>
+            {% for concepto in factura.conceptos.all %}
+                <tr>
+                    <td>{{ concepto.concepto }}</td>
+                    <td>{{ concepto.descripcion }}</td>
+                    <td>{{ concepto.cantidad }}</td>
+                    <td>{{ concepto.precio_unitario }}</td>
+                    <td>{{ concepto.importe }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">Sin conceptos capturados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

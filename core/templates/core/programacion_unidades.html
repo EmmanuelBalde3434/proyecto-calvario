@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Programación Unidades</h1>
+<section class="panel">
+    <h2>Armar viaje</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Programar unidad</button>
+    </form>
+</section>
+
+<section>
+    <h2>Viajes programados</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Unidad</th>
+                <th>Remolque 1</th>
+                <th>Remolque 2</th>
+                <th>Dolly</th>
+                <th>Vale cena</th>
+                <th>Vale combustible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for programacion in programaciones %}
+                <tr>
+                    <td>{{ programacion.tipo_viaje }}</td>
+                    <td>{{ programacion.unidad }}</td>
+                    <td>{{ programacion.programacion_remolque_1 }}</td>
+                    <td>{{ programacion.programacion_remolque_2 }}</td>
+                    <td>{{ programacion.dolly }}</td>
+                    <td>{{ programacion.numero_vale_cena }}</td>
+                    <td>{{ programacion.numero_vale_combustible }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Todavía no hay viajes programados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

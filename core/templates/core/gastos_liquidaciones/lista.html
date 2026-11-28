@@ -1,0 +1,93 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Gastos y Liquidaciones</h1>
+
+<p>
+    <a class="button" href="{% url 'gastos_liquidaciones_exportar' %}">Exportar Excel</a>
+    <a class="button" href="{% url 'dashboard' %}">Inicio</a>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Fecha viaje</th>
+            <th>Cliente</th>
+            <th>Destino</th>
+            <th>Operador</th>
+            <th>Unidad</th>
+            <th>Remolque 1</th>
+            <th>Remolque 2</th>
+            <th>Dolly</th>
+            <th>Tipo viaje</th>
+            <th>Estado operativo</th>
+            <th>Fecha salida</th>
+            <th>Fecha regreso</th>
+            <th>Estado liquidacion</th>
+            <th>Total gastos</th>
+            <th>Total descuentos</th>
+            <th>Total bonos</th>
+            <th>Anticipo</th>
+            <th>Total comprobado</th>
+            <th>Factura</th>
+            <th>Carta Porte</th>
+            <th>Saldo pendiente</th>
+            <th>Color</th>
+            <th>Cerrado economico</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for programacion in programaciones %}
+            {% with pr=programacion.programacion_remolque|default:programacion.programacion_remolque_1 liq=programacion.liquidacion_viaje_segura reg=programacion.registro_vigilancia_seguro %}
+                <tr>
+                    {% if pr and pr.venta %}
+                        <td>{{ pr.venta.fecha }}</td>
+                        <td>{{ pr.venta.cliente }}</td>
+                        <td>{{ pr.venta.destino }}</td>
+                    {% else %}
+                        <td>Sin venta</td>
+                        <td>Sin venta</td>
+                        <td>Sin venta</td>
+                    {% endif %}
+                    <td>{{ programacion.operador|default:'Sin operador' }}</td>
+                    <td>{{ programacion.unidad }}</td>
+                    <td>{% if pr %}{% if pr.remolque_1 %}{{ pr.remolque_1 }}{% else %}{{ pr.remolque }}{% endif %}{% endif %}</td>
+                    <td>{% if pr and pr.remolque_2 %}{{ pr.remolque_2 }}{% else %}Sin segundo remolque{% endif %}</td>
+                    <td>{{ programacion.dolly|default:'Sin dolly' }}</td>
+                    <td>{{ programacion.tipo_viaje }}</td>
+                    <td>{{ programacion.estado }}</td>
+                    <td>{% if reg %}{{ reg.fecha_salida }}{% endif %}</td>
+                    <td>{% if reg %}{{ reg.fecha_regreso }}{% endif %}</td>
+                    <td>{{ liq.estado_liquidacion }}</td>
+                    <td>{{ liq.total_gastos }}</td>
+                    <td>{{ liq.total_descuentos }}</td>
+                    <td>{{ liq.total_bonos }}</td>
+                    <td>{{ liq.anticipo_entregado }}</td>
+                    <td>{{ liq.total_comprobado }}</td>
+                    <td>
+                        {% if programacion.estado_documental.factura %}
+                            <a href="{% url 'facturacion_detalle' programacion.estado_documental.factura.pk %}">{{ programacion.estado_documental.factura.total }}</a>
+                        {% else %}
+                            Pendiente
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if programacion.estado_documental.carta %}
+                            <a href="{% url 'carta_porte_detalle' programacion.estado_documental.carta.pk %}">{{ programacion.estado_documental.carta.estado }}</a>
+                        {% else %}
+                            Pendiente
+                        {% endif %}
+                    </td>
+                    <td>{{ liq.saldo_pendiente }}</td>
+                    <td><strong class="status-{{ liq.color_estado }}">{{ programacion.liquidacion_color_texto }}</strong></td>
+                    <td>{% if liq.cerrado_economico %}Si{% else %}No{% endif %}</td>
+                    <td><a href="{% url 'gastos_liquidaciones_detalle' programacion.pk %}">Ver / Liquidar</a></td>
+                </tr>
+            {% endwith %}
+        {% empty %}
+            <tr><td colspan="24">No hay viajes para mostrar.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

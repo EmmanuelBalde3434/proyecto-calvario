@@ -1,0 +1,16 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Cambiar contrasena</h2>
+    <p class="muted">No se muestra tu contrasena actual. Escribe la actual y luego la nueva.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button class="success" type="submit">Guardar contrasena</button>
+            <a class="button secondary" href="{% url 'operador_inicio' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

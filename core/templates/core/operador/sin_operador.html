@@ -1,0 +1,14 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Usuario sin operador relacionado</h2>
+    <p>
+        Tu usuario no esta relacionado con un operador.
+        Contacta a administracion para que asignen tu usuario al registro correcto en el catalogo de Operadores.
+    </p>
+    <div class="actions">
+        <a class="button secondary" href="{% url 'operador_login' %}">Volver al login</a>
+    </div>
+</div>
+{% endblock %}

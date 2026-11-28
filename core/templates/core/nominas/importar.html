@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Importar nomina Excel</h1>
+
+<div class="card">
+  <p>Importa el archivo con formato similar a <strong>NOMINA REPARTO 2026 SEMANA 26</strong>.</p>
+  <p>El sistema leerá la hoja <strong>Hoja2</strong>, tomará operadores, semana, viajes, premios, asistencias, diesel/casetas y totales.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <p>
+      <label for="archivo">Archivo Excel:</label>
+      <input type="file" id="archivo" name="archivo" accept=".xlsx" required>
+    </p>
+    <button type="submit">Importar</button>
+    <a class="button" href="{% url 'nominas_lista' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

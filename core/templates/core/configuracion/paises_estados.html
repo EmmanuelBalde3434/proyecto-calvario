@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="wide-panel">
+    <h1>Países / Estados</h1>
+    <p>Catálogo de países, moneda y entidades para direcciones fiscales, Carta Porte y facturación.</p>
+
+    <div class="dashboard-stats">
+        <form method="post" class="stat-card">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="pais">
+            <h2>Agregar país</h2>
+            {{ pais_form.as_p }}
+            <button type="submit">Agregar</button>
+        </form>
+        <form method="post" class="stat-card">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="estado">
+            <h2>Agregar estado</h2>
+            {{ estado_form.as_p }}
+            <button type="submit">Agregar</button>
+        </form>
+    </div>
+
+    <div class="dashboard-stats">
+        <div class="stat-card" style="overflow:auto;">
+            <h2>Catálogo de Países</h2>
+            <table>
+                <thead><tr><th>Código</th><th>País</th><th>Moneda</th><th>Origen mercancía</th></tr></thead>
+                <tbody>
+                    {% for pais in paises %}
+                        <tr>
+                            <td>{{ pais.codigo }}</td>
+                            <td>{{ pais.nombre }}</td>
+                            <td>{{ pais.moneda }}</td>
+                            <td>{% if pais.origen_mercancia %}Sí{% else %}No{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">Sin países registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="stat-card" style="overflow:auto;">
+            <h2>Catálogo de Estados</h2>
+            <table>
+                <thead><tr><th>País</th><th>Código</th><th>Estado</th><th>Abrev.</th></tr></thead>
+                <tbody>
+                    {% for estado in estados %}
+                        <tr>
+                            <td>{{ estado.pais.codigo }}</td>
+                            <td>{{ estado.codigo }}</td>
+                            <td>{{ estado.nombre }}</td>
+                            <td>{{ estado.abreviacion }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">Sin estados registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p><a class="button" href="{% url 'dashboard' %}">Regresar</a></p>
+</section>
+{% endblock %}

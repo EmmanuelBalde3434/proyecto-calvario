@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<section class="panel">
+    <h2>Informacion del viaje</h2>
+    {% if carga.programacion_unidad %}
+        <p>Esta informacion viene de la programacion del viaje y no se recaptura en Rendimiento.</p>
+    {% endif %}
+    <p><strong>Unidad:</strong> {{ carga.unidad }}</p>
+    <p><strong>Operador:</strong> {{ carga.operador }}</p>
+    <p><strong>Destino:</strong> {{ carga.destino }}</p>
+</section>
+
+<section class="panel">
+    <h2>Datos de Estacion Diesel</h2>
+    <p>Litros y kilometrajes se toman automaticamente de la carga Diesel.</p>
+    <p><strong>Litros cargados:</strong> {{ carga.litros_cargados|default:"" }}</p>
+    <p><strong>KM anterior:</strong> {{ carga.km_anterior|default:"" }}</p>
+    <p><strong>KM actual:</strong> {{ carga.km_actual|default:"" }}</p>
+    <p><strong>KM recorridos:</strong> {{ carga.km_recorridos|default:"" }}</p>
+</section>
+
+<section class="panel">
+    <h2>Lectura ECM</h2>
+    {% if ecm %}
+        <p>Estos datos se jalan automaticamente del modulo ECM.</p>
+        <p><strong>Kms recorridos lectura:</strong> {{ ecm.km_recorridos_lectura|default:"" }}</p>
+        <p><strong>Litros consumidos lectura:</strong> {{ ecm.litros_consumidos_lectura|default:"" }}</p>
+        <p><strong>Kms acum. odometro:</strong> {{ ecm.kms_acumulados_odometro|default:"" }}</p>
+        <p><strong>Rendimiento lectura:</strong> {{ ecm.rendimiento_lectura|floatformat:2|default:"" }}</p>
+        <p><strong>MAX RPM:</strong> {{ ecm.max_rpm|default:"" }}</p>
+        <p><strong>Cantidad de frenadas:</strong> {{ ecm.cantidad_frenadas|default:"" }}</p>
+        <p><strong>Velocidad maxima:</strong> {{ ecm.velocidad_maxima|default:"" }}</p>
+        <p><strong>Frenadas de panico:</strong> {{ ecm.frenadas_panico|default:"" }}</p>
+        <p><strong>Tiempo exceso velocidad:</strong> {{ ecm.tiempo_exceso_velocidad|default:"" }}</p>
+        <p><strong>% tiempo exc. vel.:</strong> {{ ecm.porcentaje_tiempo_exceso_velocidad|default:"" }}</p>
+    {% else %}
+        <p>No hay lectura ECM ligada todavia para esta unidad/viaje.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Ajustes permitidos en Rendimiento</h2>
+    <p>Solo captura datos externos, tolerancias y decision de nomina. El viaje, litros Diesel, kilometrajes y ECM se sincronizan automaticamente.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <p>{{ form.litros_foraneos.label_tag }} {{ form.litros_foraneos }}</p>
+            <p>{{ form.ticket_foraneo.label_tag }} {{ form.ticket_foraneo }}</p>
+            <p>{{ form.tolerancia_litros.label_tag }} {{ form.tolerancia_litros }}</p>
+            <p>{{ form.tolerancia_porcentaje.label_tag }} {{ form.tolerancia_porcentaje }}</p>
+            <p>{{ form.precio_combustible_litro.label_tag }} {{ form.precio_combustible_litro }}</p>
+            <p>{{ form.premio_nomina.label_tag }} {{ form.premio_nomina }}</p>
+        </div>
+        <p>{{ form.observaciones.label_tag }} {{ form.observaciones }}</p>
+
+        <section class="panel">
+            <h2>Calculo automatico</h2>
+            <p><strong>Kms recorridos fisico:</strong> {{ rendimiento.kms_recorridos_fisico|default:"" }}</p>
+            <p><strong>Litros consumidos fisico:</strong> {{ rendimiento.litros_consumidos_fisico|default:"" }}</p>
+            <p><strong>Litros fisicos totales:</strong> {{ rendimiento.litros_totales_fisico|floatformat:2|default:"" }}</p>
+            <p><strong>Rendimiento fisico actual:</strong> {{ rendimiento.rendimiento_fisico|floatformat:2|default:"Pendiente" }}</p>
+            <p><strong>Diferencia kms lectura vs fisico:</strong> {{ rendimiento.diferencia_kms_lectura_fisico|floatformat:2|default:"Pendiente ECM" }}</p>
+            <p><strong>Diferencia litros lectura vs fisico:</strong> {{ rendimiento.diferencia_litros_lectura_fisico|floatformat:2|default:"Pendiente ECM" }}</p>
+            <p><strong>Tolerancia total litros:</strong> {{ rendimiento.tolerancia_litros_total|floatformat:2 }}</p>
+            <p><strong>Litros faltantes cobrables:</strong> {{ rendimiento.litros_faltantes_cobrables|floatformat:2 }}</p>
+            <p><strong>Descuento combustible a nomina:</strong> ${{ rendimiento.descuento_nomina|floatformat:2 }}</p>
+            <p><strong>Bono rendimiento a nomina:</strong> ${{ rendimiento.premio_nomina|floatformat:2 }}</p>
+        </section>
+
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'rendimiento_lista' %}">Cancelar</a>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Historico de esta unidad y operador</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Rend. lectura</th>
+                    <th>Rend. fisico</th>
+                    <th>Dif. litros</th>
+                    <th>Descuento</th>
+                    <th>Bono</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in historial %}
+                    <tr>
+                        <td>{{ item.carga_diesel.fecha_hora }}</td>
+                        <td>{{ item.carga_diesel.unidad }}</td>
+                        <td>{{ item.carga_diesel.operador }}</td>
+                        <td>{{ item.carga_diesel.destino }}</td>
+                        <td>{{ item.registro_ecm.rendimiento_lectura|floatformat:2|default:"" }}</td>
+                        <td>{{ item.rendimiento_fisico|floatformat:2|default:"" }}</td>
+                        <td>{{ item.diferencia_litros_lectura_fisico|floatformat:2|default:"" }}</td>
+                        <td>${{ item.descuento_nomina|floatformat:2 }}</td>
+                        <td>${{ item.premio_nomina|floatformat:2 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9">Sin historico previo para esta unidad u operador.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

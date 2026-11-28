@@ -1,0 +1,241 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .row-aviso-aceptado td {
+        background: #ecfdf5;
+        border-color: #bbf7d0;
+    }
+    .row-aviso-rechazado td {
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+    .row-aviso-pendiente td {
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+    .programacion-alerta {
+        display: block;
+        font-size: 12px;
+        font-weight: bold;
+        margin-top: 6px;
+    }
+    .jefe-trafico {
+        background: #eef7ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        color: #0f2857;
+        margin: 8px 0;
+        padding: 10px 12px;
+    }
+    .jefe-trafico strong {
+        display: block;
+        margin-bottom: 6px;
+    }
+    .jefe-opciones {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 8px;
+    }
+    .jefe-opciones div {
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 8px;
+        padding: 8px;
+    }
+</style>
+<h1>Programación Unidades y Operadores</h1>
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'programacion_unidades_nueva' %}">Nueva programación</a>
+        <a class="button" href="{% url 'programacion_unidades_importar' %}">Importar Excel</a>
+    {% endif %}
+    <a class="button" href="{% url 'programacion_unidades_exportar' %}">Exportar Excel</a>
+</p>
+
+{% if puede_editar and pendientes_viables_ia %}
+<form method="post" action="{% url 'programacion_unidades_aplicar_ia_pendientes' %}" class="panel" style="margin-bottom:16px;">
+    {% csrf_token %}
+    <strong>IA Jefe de trafico:</strong>
+    Hay {{ pendientes_viables_ia }} venta(s) con remolque listas para programar automaticamente.
+    <button type="submit">Programar viables con IA y avisar operadores</button>
+</form>
+{% endif %}
+
+<section class="panel">
+    <h2>Seguimiento Vigilancia</h2>
+    <p>
+        Programadas: <strong>{{ vigilancia_resumen.programadas }}</strong> |
+        Sin salida: <strong>{{ vigilancia_resumen.sin_salida }}</strong> |
+        En viaje: <strong>{{ vigilancia_resumen.en_viaje }}</strong> |
+        Regresadas: <strong>{{ vigilancia_resumen.regresadas }}</strong>
+    </p>
+</section>
+
+{% if puede_editar and pendientes %}
+<section class="panel">
+    <h2>Ventas con remolque asignado pendientes de unidad</h2>
+    <table>
+        <thead>
+            <tr class="{{ programacion.aviso_visual.respuesta_row_class }}">
+                <th>Venta</th>
+                <th>Remolque 1</th>
+                <th>Remolque 2</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for programacion in pendientes %}
+                <tr>
+                    <td>{{ programacion.venta }}</td>
+                    <td>{{ programacion.remolque_1|default:programacion.remolque }}</td>
+                    <td>{{ programacion.remolque_2 }}</td>
+                    <td>
+                        <a href="{% url 'programacion_unidades_desde_remolque' programacion.pk %}">Programar unidad</a>
+                        {% if programacion.recomendacion_ia.unidades and programacion.recomendacion_ia.operadores and programacion.recomendacion_ia.alertas|length == 0 %}
+                            <form method="post" action="{% url 'programacion_unidades_aplicar_ia' programacion.pk %}" style="margin-top:8px;">
+                                {% csrf_token %}
+                                <button type="submit">Aplicar IA y avisar operador</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div class="jefe-trafico">
+                            <strong>Jefe de trafico IA</strong>
+                            {% for mensaje in programacion.recomendacion_ia.mensajes %}
+                                <div>{{ mensaje }}</div>
+                            {% endfor %}
+                            <div class="jefe-opciones">
+                                <div>
+                                    <strong>Unidades sugeridas</strong>
+                                    {% for unidad in programacion.recomendacion_ia.unidades %}
+                                        {{ unidad }}<br>
+                                    {% empty %}
+                                        Sin unidad compatible disponible.
+                                    {% endfor %}
+                                </div>
+                                <div>
+                                    <strong>Operadores sugeridos</strong>
+                                    {% for item in programacion.recomendacion_ia.operadores %}
+                                        {{ item.operador }}<br><small>{{ item.motivo_nomina }}</small><br>
+                                    {% empty %}
+                                        Sin operador compatible disponible.
+                                    {% endfor %}
+                                </div>
+                                <div>
+                                    <strong>Dollys</strong>
+                                    {% for dolly in programacion.recomendacion_ia.dollys %}
+                                        {{ dolly }}<br>
+                                    {% empty %}
+                                        {% if programacion.recomendacion_ia.tipo_viaje == 'Full' %}Sin dolly disponible.{% else %}No aplica.{% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Venta</th>
+            <th>Tipo viaje</th>
+            <th>Unidad</th>
+            <th>Operador</th>
+            <th>Estado</th>
+            <th>Aviso operador</th>
+            <th>Estado respuesta</th>
+            <th>Método envío</th>
+            <th>Código</th>
+            <th>Autorizado salida</th>
+            <th>Vigilancia salida</th>
+            <th>Vigilancia regreso</th>
+            <th>Carta Porte</th>
+            <th>Factura</th>
+            <th>Aut. documental</th>
+            <th>Notificacion programacion</th>
+            <th>WhatsApp</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for programacion in programaciones %}
+            <tr>
+                <td>{{ programacion.fecha_programacion }}</td>
+                <td>{{ programacion.programacion_remolque.venta }}</td>
+                <td>{{ programacion.tipo_viaje }}</td>
+                <td>{{ programacion.unidad }}</td>
+                <td>{{ programacion.operador }}</td>
+                <td>{{ programacion.estado }}</td>
+                <td>{{ programacion.aviso_visual.aviso_texto }}</td>
+                <td><span class="status-badge {{ programacion.aviso_visual.respuesta_badge_class }}">{{ programacion.aviso_visual.respuesta_texto }}</span></td>
+                <td>{{ programacion.aviso_visual.metodo_envio }}</td>
+                <td>{{ programacion.aviso_visual.codigo_texto }}</td>
+                <td>{{ programacion.aviso_visual.autorizado_salida }}</td>
+                <td>
+                    <span class="status-badge {{ programacion.vigilancia_visual.salida_badge_class }}">{{ programacion.vigilancia_visual.salida_texto }}</span>
+                    {% if programacion.vigilancia_visual.fecha_salida %}<br><small>{{ programacion.vigilancia_visual.fecha_salida }}</small>{% endif %}
+                </td>
+                <td>
+                    <span class="status-badge {{ programacion.vigilancia_visual.regreso_badge_class }}">{{ programacion.vigilancia_visual.regreso_texto }}</span>
+                    {% if programacion.vigilancia_visual.fecha_regreso %}<br><small>{{ programacion.vigilancia_visual.fecha_regreso }}</small>{% endif %}
+                </td>
+                <td>
+                    <span class="status-badge status-{{ programacion.estado_documental.color }}">{{ programacion.estado_documental.carta_estado }}</span><br>
+                    {% if programacion.estado_documental.carta %}
+                        <a href="{% url 'carta_porte_detalle' programacion.estado_documental.carta.pk %}">Ver Carta Porte</a>
+                    {% else %}
+                        <a href="{% url 'carta_porte_desde_viaje' programacion.pk %}">Crear Carta Porte</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="status-badge status-{{ programacion.estado_documental.color }}">{{ programacion.estado_documental.factura_estado }}</span><br>
+                    {% if programacion.estado_documental.factura %}
+                        <a href="{% url 'facturacion_detalle' programacion.estado_documental.factura.pk %}">Ver factura</a>
+                    {% else %}
+                        <a href="{% url 'facturacion_desde_viaje' programacion.pk %}">Crear factura</a>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if programacion.estado_documental.autorizado %}
+                        <span class="status-badge status-success">Si</span>
+                    {% else %}
+                        <span class="status-badge status-danger">No</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if programacion.aviso_visual.respuesta_estado == 'rechazado' %}
+                        <span class="status-badge status-danger">Rechazado</span>
+                        <span class="programacion-alerta" style="color:#991b1b;">Reprogramar otro operador</span>
+                    {% elif programacion.aviso_visual.respuesta_estado == 'pendiente' %}
+                        <span class="status-badge status-warning">Pendiente</span>
+                        <span class="programacion-alerta" style="color:#92400e;">Esperando respuesta. Se cierra a los 5 minutos.</span>
+                    {% else %}
+                        <span class="status-badge status-success">Aceptado</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if programacion.aviso_visual.whatsapp_url %}
+                        <a href="{{ programacion.aviso_visual.whatsapp_url }}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+                    {% elif programacion.aviso_visual.aviso_texto == 'No generado' and puede_editar %}
+                        <a href="{% url 'operador_aviso_whatsapp' programacion.pk %}">Ver mensaje</a>
+                    {% else %}
+                        {{ programacion.aviso_visual.whatsapp_texto }}
+                    {% endif %}
+                </td>
+                <td><a href="{% url 'programacion_unidades_detalle' programacion.pk %}">Ver</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="19">No hay programación de unidades.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

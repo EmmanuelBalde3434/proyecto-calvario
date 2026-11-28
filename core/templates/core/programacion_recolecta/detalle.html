@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Detalle Programación Recolecta</h1>
+
+<section class="panel">
+    <p><strong>Fecha:</strong> {{ programacion.fecha_programacion }}</p>
+    <p><strong>Sección:</strong> {{ programacion.seccion }}</p>
+    <p><strong>Remolque:</strong> {{ programacion.remolque }}</p>
+    <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+    <p><strong>Dolly:</strong> {{ programacion.dolly|default:"" }}</p>
+    <p><strong>Operador:</strong> {{ programacion.operador }}</p>
+    <p><strong>Qué lleva para la granja:</strong> {{ programacion.carga_para_granja }}</p>
+    <p><strong>Descripción adicional de carga:</strong> {{ programacion.descripcion_carga_granja }}</p>
+    <p><strong>Estado operativo:</strong> {{ programacion.estado_operativo }}</p>
+    <p><strong>Remolque disponible:</strong> {% if programacion.remolque.disponible %}Sí{% else %}No{% endif %}</p>
+    <p><strong>Observaciones:</strong> {{ programacion.observaciones }}</p>
+</section>
+
+<section class="panel">
+    <h2>Aviso al operador</h2>
+    {% if aviso %}
+        <p><strong>Estado aviso:</strong> {{ aviso.estado_aviso }}</p>
+        <p><strong>Codigo verificado:</strong> {% if aviso.codigo_verificado %}Si{% else %}No{% endif %}</p>
+        <p><strong>Respuesta:</strong> {{ aviso_visual.respuesta_texto }}</p>
+        <p><strong>Telefono:</strong> {{ aviso.telefono_destino }}</p>
+    {% else %}
+        <p>Sin aviso generado.</p>
+    {% endif %}
+</section>
+
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'programacion_recolecta_editar' programacion.pk %}">Editar</a>
+    {% endif %}
+    <a class="button" href="{% url 'programacion_recolecta_lista' %}">Volver</a>
+</p>
+{% endblock %}

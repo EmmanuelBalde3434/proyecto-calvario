@@ -1,0 +1,29 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Salida de central</h2>
+    <p class="muted">Esto se guarda como información de apoyo para Vigilancia; no reemplaza el registro formal.</p>
+    <p><strong>Checklist:</strong> {{ checklist.estado_checklist }}</p>
+</div>
+
+<div class="card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="success" type="submit">Notificar salida</button>
+    </form>
+</div>
+
+<script>
+    (function () {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(function (position) {
+            var latitud = document.querySelector('input[name="latitud"]');
+            var longitud = document.querySelector('input[name="longitud"]');
+            if (latitud) latitud.value = position.coords.latitude.toFixed(7);
+            if (longitud) longitud.value = position.coords.longitude.toFixed(7);
+        });
+    })();
+</script>
+{% endblock %}

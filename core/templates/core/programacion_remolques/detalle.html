@@ -1,0 +1,8 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Detalle programación remolque</h1>
+{% include 'core/programacion_remolques/resumen.html' %}
+{% if puede_editar %}<a class="button" href="{% url 'programacion_remolques_editar' programacion.pk %}">Editar</a>{% endif %}
+<a class="button" href="{% url 'programacion_remolques_lista' %}">Volver</a>
+{% endblock %}

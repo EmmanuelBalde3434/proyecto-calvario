@@ -1,0 +1,270 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ title }} | ERP Transporte Admin{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">ERP Transporte Admin</a>
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --erp-blue: #10243d;
+    --erp-blue-2: #0f2b5f;
+    --erp-blue-3: #1557d8;
+    --erp-yellow: #f8c400;
+    --erp-red: #dc001b;
+    --erp-white: #ffffff;
+    --erp-soft: #eef4fb;
+    --erp-line: #d7e1f0;
+    --erp-ink: #06162c;
+  }
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(248, 196, 0, .14), transparent 28%),
+      linear-gradient(135deg, #f8fbff 0%, #eef4fb 55%, #fff8dc 100%);
+  }
+  #header {
+    background: linear-gradient(90deg, var(--erp-blue), #071827 58%, var(--erp-blue-2));
+    border-bottom: 4px solid var(--erp-yellow);
+    color: var(--erp-white);
+    box-shadow: 0 18px 42px rgba(6, 22, 44, .18);
+    min-height: 48px;
+  }
+  #branding h1,
+  #branding h1 a,
+  #site-name a {
+    color: var(--erp-white) !important;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  #user-tools,
+  #user-tools a {
+    color: var(--erp-white) !important;
+  }
+  div.breadcrumbs {
+    background: linear-gradient(90deg, #17314d, var(--erp-blue-2));
+    color: var(--erp-white);
+    font-weight: 700;
+  }
+  div.breadcrumbs a {
+    color: var(--erp-yellow) !important;
+  }
+  .module h2,
+  .module caption,
+  .inline-group h2 {
+    background: linear-gradient(135deg, var(--erp-blue), var(--erp-blue-2));
+    color: var(--erp-white);
+    font-weight: 900;
+  }
+  .module {
+    border: 1px solid var(--erp-line);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(16, 36, 61, .10);
+    overflow: hidden;
+  }
+  a:link,
+  a:visited {
+    color: #0f4fa8;
+  }
+  .button,
+  input[type=submit],
+  input[type=button],
+  .submit-row input,
+  a.button {
+    background: linear-gradient(135deg, var(--erp-blue-2), #1557d8);
+    border-radius: 10px;
+    box-shadow: 0 8px 18px rgba(15, 43, 95, .18);
+    color: var(--erp-white) !important;
+    font-weight: 700;
+  }
+  .button.default,
+  input[type=submit].default,
+  .submit-row input.default {
+    background: var(--erp-yellow);
+    color: #111827 !important;
+  }
+  .deletelink,
+  .object-tools a.deletelink {
+    background: var(--erp-red) !important;
+    color: var(--erp-white) !important;
+  }
+  .object-tools a,
+  .object-tools a:link,
+  .object-tools a:visited {
+    background: var(--erp-yellow);
+    border-radius: 8px;
+    color: #111827 !important;
+    font-weight: 800;
+  }
+  #changelist-filter h2 {
+    background: linear-gradient(135deg, var(--erp-blue), var(--erp-blue-2));
+    color: var(--erp-white);
+    font-weight: 900;
+  }
+  #changelist-filter {
+    background: #fff;
+    border: 1px solid var(--erp-line);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(16, 36, 61, .12);
+    overflow: hidden;
+  }
+  #changelist-filter h3 {
+    color: var(--erp-blue);
+    font-weight: 900;
+  }
+  #changelist-filter li.selected a,
+  #changelist-filter a:hover {
+    color: var(--erp-red) !important;
+    font-weight: 900;
+  }
+  table thead th {
+    background: linear-gradient(135deg, var(--erp-blue), var(--erp-blue-2));
+    color: var(--erp-white);
+    font-weight: 900;
+  }
+  #content h1 {
+    color: var(--erp-ink);
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 0;
+  }
+  .results,
+  #changelist,
+  .form-row,
+  fieldset.module {
+    border-radius: 14px;
+  }
+  #container {
+    background: transparent;
+  }
+  #content {
+    max-width: none;
+    padding: 24px 28px 42px;
+  }
+  #content-main {
+    background: rgba(255,255,255,.74);
+    border-radius: 18px;
+  }
+  #nav-sidebar {
+    background: linear-gradient(180deg, #f8fbff, #eef4fb);
+    border-right: 1px solid var(--erp-line);
+    box-shadow: 12px 0 30px rgba(16, 36, 61, .08);
+    padding: 10px 10px 18px;
+  }
+  #nav-sidebar .module {
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  #nav-sidebar .module caption,
+  #nav-sidebar .module h2 {
+    background: linear-gradient(135deg, var(--erp-blue), var(--erp-blue-2));
+    border-bottom: 3px solid var(--erp-yellow);
+    color: #fff;
+    font-weight: 900;
+    letter-spacing: .02em;
+  }
+  #nav-sidebar table {
+    background: #fff;
+  }
+  #nav-sidebar td,
+  #nav-sidebar th {
+    border-bottom: 1px solid #e7edf6;
+    padding: 10px 12px;
+  }
+  #nav-sidebar tr.current-model {
+    background: #fff9c9;
+    box-shadow: inset 5px 0 0 var(--erp-yellow);
+  }
+  #nav-sidebar a {
+    color: #0b4f85 !important;
+    font-weight: 800;
+  }
+  #nav-sidebar .addlink {
+    color: #087f3f !important;
+    font-weight: 900;
+  }
+  #nav-filter {
+    background: #fff;
+    border: 1px solid #c9d7e8;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(16, 36, 61, .08);
+    margin: 0 0 12px;
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+  #toolbar,
+  .actions {
+    background: #fff;
+    border: 1px solid var(--erp-line);
+    border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(16, 36, 61, .08);
+    padding: 14px;
+  }
+  #toolbar form input[type="search"],
+  #toolbar form input[type="text"],
+  .actions select,
+  input,
+  select,
+  textarea {
+    border: 1px solid #b9c7da;
+    border-radius: 9px;
+    min-height: 36px;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--erp-blue-3);
+    box-shadow: 0 0 0 4px rgba(21, 87, 216, .14);
+    outline: none;
+  }
+  #result_list {
+    border-radius: 14px;
+    box-shadow: 0 16px 38px rgba(16, 36, 61, .10);
+    overflow: hidden;
+  }
+  #result_list tbody tr:nth-child(even) {
+    background: #f8fbff;
+  }
+  #result_list tbody tr:hover {
+    background: #fff6cc;
+  }
+  #result_list td,
+  #result_list th {
+    border-color: #e0e8f3;
+    padding: 11px 10px;
+  }
+  .object-tools a.addlink {
+    background: linear-gradient(135deg, var(--erp-yellow), #ffd84d) !important;
+    border-radius: 999px;
+    color: #111827 !important;
+  }
+  .submit-row {
+    background: #fff;
+    border: 1px solid var(--erp-line);
+    border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(16, 36, 61, .10);
+  }
+  fieldset.module {
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(16, 36, 61, .08);
+  }
+  .inline-group {
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  @media (max-width: 1024px) {
+    #content {
+      padding: 16px;
+    }
+  }
+  .selector-chosen h2 {
+    background: var(--erp-blue) !important;
+  }
+</style>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

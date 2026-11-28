@@ -1,0 +1,44 @@
+{% with pr=programacion.programacion_remolque|default:programacion.programacion_remolque_1 %}
+<section class="panel">
+    <h2>Información relacionada</h2>
+    {% if pr %}
+        {% if pr.venta %}
+            <p><strong>Venta:</strong> {{ pr.venta }}</p>
+            <p><strong>Fecha:</strong> {{ pr.venta.fecha }}</p>
+            <p><strong>Prioridad:</strong> {{ pr.venta.prioridad }}</p>
+            <p><strong>Destino:</strong> {{ pr.venta.destino }}</p>
+            <p><strong>Cliente:</strong> {{ pr.venta.cliente }}</p>
+            <p><strong>Cajas:</strong> {{ pr.venta.numero_cajas }}</p>
+            <p><strong>Piezas:</strong> {{ pr.venta.piezas }}</p>
+            <p><strong>Peso:</strong> {{ pr.venta.peso }}</p>
+            <p><strong>Tipo producto:</strong> {{ pr.venta.tipo_producto }}</p>
+            <p><strong>Descripción:</strong> {{ pr.venta.descripcion_producto }}</p>
+            <p><strong>Observaciones venta:</strong> {{ pr.venta.comentarios }}</p>
+        {% else %}
+            <p><strong>Venta:</strong> Sin venta</p>
+        {% endif %}
+        <p><strong>Remolque 1:</strong> {% if pr.remolque_1 %}{{ pr.remolque_1 }}{% elif pr.remolque %}{{ pr.remolque }}{% else %}Sin remolque{% endif %}</p>
+        <p><strong>Remolque 2:</strong> {% if pr.remolque_2 %}{{ pr.remolque_2 }}{% else %}Sin segundo remolque{% endif %}</p>
+        <p><strong>Remisión:</strong> {{ pr.numero_remision }}</p>
+        <p><strong>Pedido:</strong> {{ pr.numero_pedido }}</p>
+        <p><strong>Guía:</strong> {{ pr.numero_guia }}</p>
+        <p><strong>Vale salida:</strong> {{ pr.numero_vale_salida }}</p>
+        <p><strong>Observaciones almacén:</strong> {{ pr.observaciones_almacen }}</p>
+    {% else %}
+        <p><strong>Programación remolque:</strong> Sin programación de remolque</p>
+        <p><strong>Venta:</strong> Sin venta</p>
+        <p><strong>Remolque 1:</strong> Sin remolque</p>
+        <p><strong>Remolque 2:</strong> Sin segundo remolque</p>
+    {% endif %}
+</section>
+<section class="panel">
+    <h2>Programación</h2>
+    <p><strong>Unidad:</strong> {{ programacion.unidad }}</p>
+    <p><strong>Dolly:</strong> {{ programacion.dolly }}</p>
+    <p><strong>Operador:</strong> {{ programacion.operador }}</p>
+    <p><strong>Tipo viaje:</strong> {{ programacion.tipo_viaje }}</p>
+    <p><strong>Vale cena:</strong> {{ programacion.numero_vale_cena }}</p>
+    <p><strong>Observaciones:</strong> {{ programacion.observaciones_programacion }}</p>
+    <p><strong>Estado:</strong> {{ programacion.estado }}</p>
+</section>
+{% endwith %}

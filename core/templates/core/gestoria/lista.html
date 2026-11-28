@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Gestoria</h1>
+<p>
+    <a class="button" href="{% url 'dashboard' %}">Regresar</a>
+</p>
+
+<section class="panel">
+    <h2>Seguimiento de carpetas y documentos</h2>
+    <p>
+        Esta vista toma la informacion registrada en Estacion Diesel. Sirve para revisar que documentos
+        de unidad, remolques y dolly fueron entregados, aceptados, devueltos o quedaron pendientes.
+    </p>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Viaje</th>
+                    <th>Movimiento</th>
+                    <th>Unidad</th>
+                    <th>Operador</th>
+                    <th>Destino</th>
+                    <th>Documentos unidad</th>
+                    <th>Remolque 1</th>
+                    <th>Remolque 2</th>
+                    <th>Dolly</th>
+                    <th>Respuesta operador</th>
+                    <th>Faltantes / seguimiento</th>
+                    <th>Usuario registro</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for carga in cargas %}
+                    <tr>
+                        <td>{{ carga.fecha_hora }}</td>
+                        <td>
+                            {% if carga.programacion_unidad %}
+                                <a href="{% url 'programacion_unidades_detalle' carga.programacion_unidad.pk %}">
+                                    Ver programacion
+                                </a>
+                            {% else %}
+                                Sin viaje ligado
+                            {% endif %}
+                        </td>
+                        <td>{{ carga.tipo_movimiento }}</td>
+                        <td>{{ carga.unidad }}</td>
+                        <td>{{ carga.operador }}</td>
+                        <td>{{ carga.destino }}</td>
+                        <td>{% if carga.documentos_unidad %}Entregados{% else %}Pendiente{% endif %}</td>
+                        <td>{{ carga.documentos_remolque_1|default:"Pendiente" }}</td>
+                        <td>{{ carga.documentos_remolque_2|default:"No aplica / pendiente" }}</td>
+                        <td>{{ carga.documentos_dolly|default:"No aplica / pendiente" }}</td>
+                        <td>
+                            {% if carga.estado_documentos_operador == 'Aceptado' %}
+                                <span style="color:#15803d;font-weight:700;">Aceptado</span>
+                            {% elif carga.estado_documentos_operador == 'Devuelto' %}
+                                <span style="color:#0369a1;font-weight:700;">Devuelto a Estacion Diesel</span>
+                            {% elif carga.estado_documentos_operador == 'Rechazado' %}
+                                <span style="color:#b91c1c;font-weight:700;">No entregados / no firmo</span>
+                            {% else %}
+                                <span style="color:#b45309;font-weight:700;">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if carga.estado_documentos_operador == 'Devuelto' %}
+                                Circuito cerrado: operador regreso documentos a Estacion Diesel.
+                            {% elif carga.estado_documentos_operador == 'Rechazado' %}
+                                Operador reporto que no recibio documentos.
+                            {% elif not carga.documentos_entregados %}
+                                Falta confirmar entrega de documentos.
+                            {% else %}
+                                En seguimiento
+                            {% endif %}
+                            {% if carga.observaciones %}<br>{{ carga.observaciones }}{% endif %}
+                        </td>
+                        <td>{{ carga.usuario_registro|default:"" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="13">No hay documentos registrados para seguimiento.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

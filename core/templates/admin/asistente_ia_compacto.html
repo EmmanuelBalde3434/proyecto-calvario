@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Asistente IA Admin</title>
+  <style>
+    html,
+    body {
+      height: 100%;
+    }
+    body {
+      background: #0f172a;
+      color: #e5edff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+    }
+    .chat {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 520px;
+    }
+    .chat-head {
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      padding: 16px 18px 12px;
+    }
+    .chat-head h2 {
+      color: #fff;
+      font-size: 22px;
+      margin: 0 0 6px;
+    }
+    .chat-head p {
+      color: #cbd5ff;
+      margin: 0;
+    }
+    .messages {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 18px 110px;
+    }
+    .message {
+      margin-bottom: 14px;
+    }
+    .question {
+      background: #1d4ed8;
+      border-radius: 18px 18px 4px 18px;
+      color: #fff;
+      margin-left: auto;
+      max-width: 82%;
+      padding: 11px 13px;
+    }
+    .answer {
+      background: #f8fafc;
+      border-radius: 18px 18px 18px 4px;
+      color: #111827;
+      margin-top: 8px;
+      max-width: 92%;
+      padding: 13px;
+      white-space: pre-wrap;
+    }
+    .composer {
+      background: linear-gradient(180deg, rgba(15,23,42,0), #0f172a 20%);
+      bottom: 0;
+      left: 0;
+      padding: 18px;
+      position: fixed;
+      right: 0;
+    }
+    .composer form {
+      align-items: center;
+      background: #fff;
+      border: 1px solid #d8e0ea;
+      border-radius: 999px;
+      box-shadow: 0 12px 34px rgba(0,0,0,.22);
+      display: grid;
+      gap: 8px;
+      grid-template-columns: 150px 1fr 46px;
+      padding: 8px;
+    }
+    select {
+      background: #f3f6fb;
+      border: 0;
+      border-radius: 999px;
+      color: #111827;
+      min-width: 0;
+      padding: 10px;
+    }
+    textarea {
+      border: 0;
+      color: #111827;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      height: 24px;
+      max-height: 90px;
+      outline: 0;
+      resize: none;
+    }
+    button {
+      background: #111827;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 800;
+      height: 42px;
+      width: 42px;
+    }
+    @media (max-width: 720px) {
+      .composer form {
+        border-radius: 18px;
+        grid-template-columns: 1fr 44px;
+      }
+      select {
+        grid-column: 1 / 3;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat">
+    <div class="chat-head">
+      <h2>Asistente IA Admin</h2>
+      <p>Pregunta sobre usuarios, permisos, costos, operadores, programacion o uso del ERP.</p>
+    </div>
+
+    <div class="messages">
+      {% for consulta in consultas %}
+        <div class="message">
+          <div class="question">
+            <strong>{{ consulta.tipo_consulta }}</strong><br>
+            {{ consulta.pregunta }}
+          </div>
+          <div class="answer">{{ consulta.respuesta }}</div>
+        </div>
+      {% empty %}
+        <div class="answer">Estoy listo. Preguntame que quieres configurar, revisar o mejorar del ERP.</div>
+      {% endfor %}
+    </div>
+
+    <div class="composer">
+      <form method="post">
+        {% csrf_token %}
+        <select name="tipo_consulta" aria-label="Tema">
+          {% for value, label in tipos_consulta %}
+            <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+        <textarea name="pregunta" rows="1" placeholder="Preguntar lo que quieras"></textarea>
+        <button type="submit" aria-label="Enviar">›</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

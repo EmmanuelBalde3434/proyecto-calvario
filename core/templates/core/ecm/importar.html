@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Importar ECM</h1>
+<section class="panel">
+    <p>Usa el Excel exportado desde ECM como plantilla. Si incluyes ID, actualiza ese registro; si no incluyes ID, crea uno nuevo.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <p><input type="file" name="archivo" accept=".xlsx,.xls"></p>
+        <button type="submit">Importar</button>
+        <a class="button" href="{% url 'ecm_lista' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

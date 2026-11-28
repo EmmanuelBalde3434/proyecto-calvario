@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+{% include 'core/programacion_unidades/resumen.html' %}
+
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar</button>
+        <a class="button" href="{% url 'vigilancia_detalle' programacion.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

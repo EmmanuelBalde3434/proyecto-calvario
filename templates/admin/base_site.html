@@ -1,0 +1,282 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ title }} | ERP Transporte Admin{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">Torre de Control ERP Transporte</a>
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --erp-navy: #0f2238;
+    --erp-blue: #1557d8;
+    --erp-blue-dark: #0b2d70;
+    --erp-yellow: #f8c400;
+    --erp-red: #dc001b;
+    --erp-white: #ffffff;
+    --erp-soft: #f4f8ff;
+    --erp-line: #d7e1f0;
+    --erp-ink: #06162c;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(248, 196, 0, .16), transparent 28%),
+      linear-gradient(135deg, #f8fbff 0%, #eef4fb 58%, #fff8dc 100%);
+    color: var(--erp-ink);
+  }
+
+  #header {
+    background: linear-gradient(90deg, var(--erp-navy), #071827 62%, var(--erp-blue-dark));
+    border-bottom: 4px solid var(--erp-yellow);
+    box-shadow: 0 18px 42px rgba(6, 22, 44, .18);
+    min-height: 56px;
+  }
+
+  #branding h1,
+  #branding h1 a,
+  #site-name a {
+    color: var(--erp-white) !important;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0;
+  }
+
+  #user-tools,
+  #user-tools a {
+    color: var(--erp-white) !important;
+    font-weight: 800;
+  }
+
+  div.breadcrumbs {
+    background: linear-gradient(90deg, #17314d, var(--erp-blue-dark));
+    color: var(--erp-white);
+    font-weight: 800;
+  }
+
+  div.breadcrumbs a {
+    color: var(--erp-yellow) !important;
+  }
+
+  #container,
+  #content {
+    background: transparent;
+  }
+
+  #content {
+    max-width: none;
+    padding: 26px 30px 46px;
+  }
+
+  #content h1 {
+    color: var(--erp-ink);
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 0;
+  }
+
+  #content-main {
+    background: rgba(255, 255, 255, .76);
+    border-radius: 20px;
+  }
+
+  .module,
+  fieldset.module,
+  #changelist,
+  .results {
+    border: 1px solid var(--erp-line);
+    border-radius: 16px;
+    box-shadow: 0 16px 38px rgba(16, 36, 61, .10);
+    overflow: hidden;
+  }
+
+  .module h2,
+  .module caption,
+  .inline-group h2 {
+    background: linear-gradient(135deg, var(--erp-navy), var(--erp-blue-dark));
+    border-bottom: 3px solid var(--erp-yellow);
+    color: var(--erp-white);
+    font-weight: 900;
+  }
+
+  a:link,
+  a:visited {
+    color: #0f4fa8;
+    font-weight: 750;
+  }
+
+  .button,
+  input[type=submit],
+  input[type=button],
+  .submit-row input,
+  a.button {
+    background: linear-gradient(135deg, var(--erp-blue-dark), var(--erp-blue));
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 8px 18px rgba(15, 43, 95, .18);
+    color: var(--erp-white) !important;
+    font-weight: 900;
+  }
+
+  .button.default,
+  input[type=submit].default,
+  .submit-row input.default,
+  .object-tools a.addlink {
+    background: linear-gradient(135deg, var(--erp-yellow), #ffd84d) !important;
+    color: #111827 !important;
+  }
+
+  .deletelink,
+  .object-tools a.deletelink {
+    background: var(--erp-red) !important;
+    color: var(--erp-white) !important;
+  }
+
+  .object-tools a,
+  .object-tools a:link,
+  .object-tools a:visited {
+    border-radius: 999px;
+    font-weight: 900;
+  }
+
+  #nav-sidebar {
+    background: linear-gradient(180deg, #f8fbff, #eef4fb);
+    border-right: 1px solid var(--erp-line);
+    box-shadow: 12px 0 30px rgba(16, 36, 61, .08);
+    padding: 10px 10px 18px;
+  }
+
+  #nav-sidebar .module {
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+
+  #nav-sidebar table {
+    background: #fff;
+  }
+
+  #nav-sidebar td,
+  #nav-sidebar th {
+    border-bottom: 1px solid #e7edf6;
+    padding: 10px 12px;
+  }
+
+  #nav-sidebar tr.current-model {
+    background: #fff6c7;
+    box-shadow: inset 5px 0 0 var(--erp-yellow);
+  }
+
+  #nav-sidebar a {
+    color: #0b4f85 !important;
+    font-weight: 900;
+  }
+
+  #nav-sidebar .addlink {
+    color: #087f3f !important;
+  }
+
+  #nav-filter {
+    background: #fff;
+    border: 1px solid #c9d7e8;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(16, 36, 61, .08);
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+
+  #toolbar,
+  .actions,
+  .submit-row {
+    background: #fff;
+    border: 1px solid var(--erp-line);
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(16, 36, 61, .10);
+    padding: 14px;
+  }
+
+  input,
+  select,
+  textarea,
+  .vTextField {
+    border: 1px solid #b9c7da;
+    border-radius: 9px;
+    min-height: 36px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--erp-blue);
+    box-shadow: 0 0 0 4px rgba(21, 87, 216, .14);
+    outline: none;
+  }
+
+  #result_list {
+    border-radius: 16px;
+    box-shadow: 0 16px 38px rgba(16, 36, 61, .10);
+    overflow: hidden;
+  }
+
+  #result_list thead th,
+  table thead th {
+    background: linear-gradient(135deg, var(--erp-navy), var(--erp-blue-dark));
+    color: var(--erp-white);
+    font-weight: 900;
+  }
+
+  #result_list td,
+  #result_list th {
+    border-color: #e0e8f3;
+    padding: 11px 10px;
+  }
+
+  #result_list tbody tr:nth-child(even) {
+    background: #f8fbff;
+  }
+
+  #result_list tbody tr:hover {
+    background: #fff6cc;
+  }
+
+  #changelist-filter {
+    background: #fff;
+    border: 1px solid var(--erp-line);
+    border-radius: 16px;
+    box-shadow: 0 14px 34px rgba(16, 36, 61, .12);
+    overflow: hidden;
+  }
+
+  #changelist-filter h2 {
+    background: linear-gradient(135deg, var(--erp-navy), var(--erp-blue-dark));
+    color: var(--erp-white);
+    font-weight: 900;
+  }
+
+  #changelist-filter h3 {
+    color: var(--erp-navy);
+    font-weight: 900;
+  }
+
+  #changelist-filter li.selected a,
+  #changelist-filter a:hover {
+    color: var(--erp-red) !important;
+    font-weight: 900;
+  }
+
+  .selector-chosen h2 {
+    background: var(--erp-navy) !important;
+  }
+
+  @media (max-width: 1024px) {
+    #content {
+      padding: 16px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

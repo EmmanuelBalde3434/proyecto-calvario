@@ -1,0 +1,99 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Programacion Recolecta</h1>
+
+<p>
+    {% if puede_editar %}
+        <a class="button" href="{% url 'programacion_recolecta_nueva' %}">Nueva programacion</a>
+        <a class="button" href="{% url 'programacion_recolecta_asignar_area' %}">Asignar remolque a area</a>
+        <a class="button" href="{% url 'programacion_recolecta_asignaciones_importar' %}">Importar asignaciones</a>
+    {% endif %}
+    <a class="button" href="{% url 'programacion_recolecta_asignaciones_exportar' %}">Exportar asignaciones</a>
+    <a class="button" href="{% url 'programacion_recolecta_exportar' %}">Exportar Excel</a>
+</p>
+
+<h2 class="section-title">Mapa de remolques por area</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Remolque</th>
+            <th>Area</th>
+            <th>Estatus</th>
+            <th>Color</th>
+            <th>Disponible</th>
+            <th>Hora estimada</th>
+            <th>Ultimo usuario</th>
+            <th>Ultima actualizacion</th>
+            <th>Observaciones</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for movimiento in movimientos %}
+            <tr>
+                <td>{{ movimiento.remolque }}</td>
+                <td>{{ movimiento.area }}</td>
+                <td><strong class="status-{{ movimiento.color_estado }}">{{ movimiento.estatus }}</strong></td>
+                <td><strong class="status-{{ movimiento.color_estado }}">{{ movimiento.color_texto }}</strong></td>
+                <td>{% if movimiento.remolque.disponible %}Si{% else %}No{% endif %}</td>
+                <td>{{ movimiento.hora_estimada_liberacion|default:'-' }}</td>
+                <td>{{ movimiento.usuario|default:'-' }}</td>
+                <td>{{ movimiento.fecha_hora }}</td>
+                <td>{{ movimiento.observaciones }}</td>
+                <td>
+                    {% if puede_editar %}
+                        {% if movimiento.tomable_recolecta %}
+                            <a href="{% url 'programacion_recolecta_tomar' movimiento.remolque.pk %}">Tomar para recolecta</a>
+                            |
+                            <a href="{% url 'programacion_recolecta_editar_asignacion' movimiento.pk %}">Reasignar a area</a>
+                        {% else %}
+                            <a href="{% url 'programacion_recolecta_editar_asignacion' movimiento.pk %}">Editar asignacion</a>
+                        {% endif %}
+                    {% else %}
+                        Ver detalle
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="10">No hay remolques asignados a areas.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="section-title">Programaciones de recolecta</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Seccion</th>
+            <th>Remolque</th>
+            <th>Que lleva para la granja</th>
+            <th>Unidad</th>
+            <th>Operador</th>
+            <th>Estado operativo</th>
+            <th>Disponible</th>
+            <th>Observaciones</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for programacion in programaciones %}
+            <tr>
+                <td>{{ programacion.fecha_programacion }}</td>
+                <td>{{ programacion.seccion }}</td>
+                <td>{{ programacion.remolque }}</td>
+                <td>{{ programacion.carga_para_granja }}</td>
+                <td>{{ programacion.unidad }}</td>
+                <td>{{ programacion.operador }}</td>
+                <td>{{ programacion.estado_operativo }}</td>
+                <td>{% if programacion.remolque.disponible %}Si{% else %}No{% endif %}</td>
+                <td>{{ programacion.observaciones }}</td>
+                <td><a href="{% url 'programacion_recolecta_detalle' programacion.pk %}">Ver</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="10">No hay programaciones de recolecta.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

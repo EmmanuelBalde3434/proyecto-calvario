@@ -1,0 +1,70 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Checklist rapido</h2>
+    <p class="muted">Marca cada punto. Si algo esta mal, escribe una observacion breve. La foto es opcional.</p>
+    <p><strong>Estado actual:</strong> {{ checklist.estado_checklist }}</p>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.latitud }}
+    {{ form.longitud }}
+
+    <div class="card">
+        <h3>Kilometraje</h3>
+        <label>Kilometraje actual de la unidad</label>
+        {{ form.kilometraje_unidad }}
+        {% if form.kilometraje_unidad.errors %}
+            <div class="errorlist">{{ form.kilometraje_unidad.errors }}</div>
+        {% endif %}
+    </div>
+
+    {{ formset.management_form }}
+    {% regroup formset by instance.categoria as categorias %}
+    {% for categoria in categorias %}
+        <div class="card">
+            <h3>{{ categoria.grouper }}</h3>
+            {% for detalle_form in categoria.list %}
+                <div class="quick-check">
+                    <p>
+                        <strong>{{ detalle_form.instance.concepto }}</strong>
+                        {% if detalle_form.instance.es_critico %}
+                            <span class="status status-rechazado">Critico</span>
+                        {% endif %}
+                    </p>
+                    {{ detalle_form.id }}
+                    {{ detalle_form.ok }}
+                    <label>Observacion si esta mal</label>
+                    {{ detalle_form.observaciones }}
+                    <label>Foto opcional</label>
+                    {{ detalle_form.foto }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+
+    <div class="card">
+        <h3>Observaciones generales</h3>
+        {{ form.observaciones_generales }}
+    </div>
+
+    <div class="card actions">
+        <button class="success" type="submit">Guardar checklist</button>
+        <a class="button secondary" href="{% if volver_url %}{{ volver_url }}{% else %}{% url 'operador_viaje_detalle' programacion.pk %}{% endif %}">Volver</a>
+    </div>
+</form>
+
+<script>
+    (function () {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(function (position) {
+            var latitud = document.querySelector('input[name="latitud"]');
+            var longitud = document.querySelector('input[name="longitud"]');
+            if (latitud) latitud.value = position.coords.latitude.toFixed(7);
+            if (longitud) longitud.value = position.coords.longitude.toFixed(7);
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'core/operador/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>No estoy disponible</h2>
+    <p class="muted">Indica el motivo. La programación no se borra; queda visible para reasignación.</p>
+    <form method="post" class="gps-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="danger" type="submit">Enviar rechazo</button>
+    </form>
+</div>
+<script>
+    (function () {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(function (position) {
+            var latitud = document.querySelector('input[name="latitud"]');
+            var longitud = document.querySelector('input[name="longitud"]');
+            if (latitud) latitud.value = position.coords.latitude.toFixed(7);
+            if (longitud) longitud.value = position.coords.longitude.toFixed(7);
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Programación Remolques</h1>
+<section class="panel">
+    <h2>Asignar remolque disponible</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Programar remolque</button>
+    </form>
+</section>
+
+<section>
+    <h2>Remolques programados</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Venta</th>
+                <th>Remolque</th>
+                <th>Remisión</th>
+                <th>Guía</th>
+                <th>Pedido</th>
+                <th>Vale salida</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for programacion in programaciones %}
+                <tr>
+                    <td>{{ programacion.venta }}</td>
+                    <td>{{ programacion.remolque }}</td>
+                    <td>{{ programacion.numero_remision }}</td>
+                    <td>{{ programacion.numero_guia }}</td>
+                    <td>{{ programacion.numero_pedido }}</td>
+                    <td>{{ programacion.numero_vale_salida }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Todavía no hay remolques programados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

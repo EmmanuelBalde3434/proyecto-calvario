@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Ventas</h1>
+<section class="panel">
+    <h2>Nueva solicitud de carga</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar venta</button>
+    </form>
+</section>
+
+<section>
+    <h2>Ventas recientes</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Prioridad</th>
+                <th>Destino</th>
+                <th>Cliente</th>
+                <th>Cajas</th>
+                <th>Producto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venta in ventas %}
+                <tr>
+                    <td>{{ venta.prioridad }}</td>
+                    <td>{{ venta.destino }}</td>
+                    <td>{{ venta.cliente }}</td>
+                    <td>{{ venta.numero_cajas }}</td>
+                    <td>{{ venta.descripcion_producto }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">Todavía no hay ventas capturadas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

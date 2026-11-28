@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Catalogo de folios</h1>
+<p>
+    <a class="button" href="{% url 'folio_fiscal_nuevo' %}">Crear</a>
+    <a class="button" href="{% url 'facturacion_catalogos' %}">Catalogos</a>
+</p>
+
+<section class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Folio</th>
+                <th>Serie</th>
+                <th>Documento</th>
+                <th>Estatus</th>
+                <th>Sucursal</th>
+                <th>Complemento</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for folio in folios %}
+                <tr>
+                    <td>{{ folio.folio_actual }}</td>
+                    <td>{{ folio.serie|default:"" }}</td>
+                    <td>{{ folio.get_documento_display }}</td>
+                    <td>{{ folio.get_estatus_display }}</td>
+                    <td>{{ folio.sucursal }}</td>
+                    <td>{{ folio.get_complemento_timbrado_display }}</td>
+                    <td><a href="{% url 'folio_fiscal_editar' folio.pk %}">Configurar timbrado</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Sin folios registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
